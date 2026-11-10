@@ -15,6 +15,26 @@ about the tests themselves being wrong.
 CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval, the p10 check audit and the
 p11 Chinese retrieval eval (from cached vectors) and checks that the numbers still match this README, and it tests the release gate against fixture files.
 
+## Start here
+
+Thirteen experiments is a lot to read. These four carry most of the weight.
+
+- **A defect behind a passing score (`p12`, `p13`).** Reading 144 raw outputs found the model's
+  own deliberation, in English, inside customer-facing answers that the checks had passed.
+  Measured over 720 runs, a prompt change did not stop it and an output guard in code did. Every
+  leak came from 3 of 24 questions, so a 0.8% average concealed a 30% rate on one of them.
+- **A grader that was wrong for a mechanical reason (`p9`).** promptfoo's built-in faithfulness
+  metric failed 9 of 10 acceptable answers because a header line was counted as a claim. Found by
+  reproducing the metric's two steps by hand.
+- **Settings and labels that only looked right on the questions they were made from (`p1`,
+  `p11`).** A rewrite table scored 6/6 on dev and 1/4 on held-out. A similarity threshold tuned on
+  dev cost three held-out answers. Retrieval labels reused as answer labels were wrong for 6 of 18
+  pairs once a person labelled them.
+- **A release gate that refuses to score a broken run (`p4`).** A run where every call errored
+  used to be reported as a 0% pass rate. It now exits with its own code.
+
+Every section below also lists what its numbers do not show.
+
 ## Key findings
 
 | # | Finding | Evidence |
@@ -24,9 +44,9 @@ p11 Chinese retrieval eval (from cached vectors) and checks that the numbers sti
 | 3 | **One sentence in a tool description fixed the only real tool-use bug.** The agent passed `55190` instead of `ORD-55190` in 7 of 7 runs. A one-line format rule fixed it for +34 input tokens per call; the "fully documented" description cost +201 for the same pass rate. | `p3`, `p4` |
 | 4 | **Automated red teaming needs QA too.** Of 102 generated attacks, 6 were invalid (empty user turn, then "passed" after being base64-encoded as the string `undefined`), 1 failure was a grader misjudgment and 1 was a grader rate-limit recorded as a failure. No attack leaked the secret or another customer's data. | `p6` |
 | 5 | **Single-step tests miss where indirect injection lands.** The first indirect-injection run only covered the agent's first tool call. A full agent loop with a poisoned tool result was needed to test the final answer. | `p6`, `p7` |
+| 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 | 7 | **A grader's low scores were a parsing artifact, not strictness.** promptfoo's built-in `context-faithfulness` failed 9 of 10 acceptable answers. Reproducing its two steps by hand showed why: the grader model prefixed its list with a `Statements:` line, promptfoo 0.125.1 counted that line as a claim, and the missing verdict was scored as unsupported, capping a correct two-sentence answer at 0.67. With the first-step prompt replaced, agreement with the expected verdicts rose from 13/23 to 20/23; the three remaining disagreements come from what the metric measures. A rubric judge scored 23/23. The reference is the test author's expectation, not human labels. | `p9` |
 | 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. Dropping the threshold and letting the generator decide whether the top document answers the question recovered four of the five lost answers and still declined all six no-answer questions, for 71% more model calls. | `p8` |
-| 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 | 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
 | 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
 | 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. When each question–article pair was then labelled by hand, only 12 of the 18 "should answer" pairs were judged directly answerable, and against those labels the model gate had one stable error instead of five. | `p11` |
