@@ -29,7 +29,7 @@ p11 Chinese retrieval eval (from cached vectors) and checks that the numbers sti
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 | 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
 | 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
-| 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. | `p11` |
+| 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. When each question–article pair was then labelled by hand, only 12 of the 18 "should answer" pairs were judged directly answerable, and against those labels the model gate had one stable error instead of five. | `p11` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -340,6 +340,45 @@ and did not need this; here an answer built on the wrong article would otherwise
   refusal. The question fails under both gates, so the totals are unaffected, but three runs is a
   thin basis for calling an answer stable.
 
+**p11c — labelling "should answer" by hand.** p11b reused the retrieval labels ("which article
+is relevant") as answer labels. Here the repo owner labelled all 24 question–article pairs, the
+article being the one `bge-m3` actually retrieved: does this article, on its own, answer the
+question? Pairs are shuffled and the model's outputs are not shown (`label_answerable.py`).
+`rescore_rag.py` then re-scores the saved p11b runs with no new model calls. The scoring rule was
+written before the labels existed: "answers" means the model should answer, "does not answer"
+means it should decline, and for "partly" either is accepted and the model's choice is only
+reported.
+
+| Human label | Pairs | Of the 18 pairs p11b expected an answer for |
+|---|---|---|
+| Answers directly | 12 | 12 |
+| Partly, or needs inference | 5 | 4 |
+| Does not answer | 7 | 2 |
+
+| Gate | Should answer (12) | Should decline (7) | Total (19) | The 5 "partly" pairs (15 runs) |
+|---|---|---|---|---|
+| Similarity threshold | 10/12 | 6/7 | 16/19 | answered 3, declined 12 |
+| Model | 11/12 | 7/7 | 18/19 | answered 8, declined 7 |
+
+- A third of p11b's "should answer" labels (6 of 18) did not hold up: four articles answer only
+  partly, and two do not answer (one of them is the wrongly retrieved article).
+- Against the human labels the model gate has one stable error left instead of five. Two former
+  failures are now correct refusals and two moved to "partly".
+- The remaining error rests on one disputed label. "How do I close my account for good" was
+  labelled "answers directly"; the model declined in all three runs, and the second annotator
+  (the AI assistant that wrote the questions, labels written beforehand) marked it "does not
+  answer", since the article says what deletion removes but not how to delete. The human label
+  stands as recorded. The two annotators agreed on 20 of 24 pairs.
+- On the pairs a person called partial, the model was split too: 8 answers and 7 refusals in 15
+  runs. Scoring those as right or wrong, as p11b did, measures the label more than the model.
+- The threshold gate still loses to the model gate on the cleaner labels, by two questions: it
+  discards a directly answerable question at 0.58, and its one unstable question counts against it.
+- **Caveats:** one labeller, 122 seconds for 24 pairs (about 5 seconds each), and not blind: the
+  labeller had already been told which questions the model declined. 16/19 and 18/19 are on a
+  smaller set than p11b's 17/24 and 19/24 because "partly" is set aside, so they are not an
+  improvement on the same scale. One no-answer question ("can I pick up in store", with the
+  shipping article) was labelled "partly" by the human and "does not answer" by the second annotator.
+
 ## Limitations
 
 - Tiny corpus (4 documents in p1–p7, 12 in p8 and p11) and small test sets; results show method, not benchmark numbers.
@@ -351,6 +390,7 @@ and did not need this; here an answer built on the wrong article would otherwise
   human labels.
 - The deterministic checks were audited on constructed cases against the author's own expected
   verdicts, with an invented UI model (p10).
+- The answerability labels in p11c come from one person in about two minutes and were not blind.
 - The Chinese corpus in p11 is the author's own translation of p8, with a hand-written stop-word
   list and jieba's default dictionary; no Traditional Chinese dictionary or second translator.
 
@@ -385,7 +425,7 @@ p3/  tool-description variants + assertions    p7/  full agent-loop provider + a
 p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold vs model gating
                                                p9/  grader reliability: dataset, labelling tool, analysis
                                                p10/ check audit: saved answers, UI render model, two versions of five checks
-                                               p11/ p8 and p8b in Traditional Chinese: tokenisers, embedding models, threshold diagnosis, gating
+                                               p11/ p8 and p8b in Traditional Chinese: tokenisers, embedding models, threshold diagnosis, gating, hand labels
                                                ci/  checks run by GitHub Actions
 ```
 
