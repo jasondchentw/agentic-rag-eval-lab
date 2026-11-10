@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P12 — 交給模型一份文件，還是三份？
+
+prompts:
+  - '{{query}}'
+
+# 檢索、提示、模型都一樣，只差交給模型幾份文件
+providers:
+  - id: file://rag_topk.py
+    label: 一份文件
+    config: { k: 1 }
+  - id: file://rag_topk.py
+    label: 三份文件
+    config: { k: 3 }
+
+tests: file://make_tests.py:create_tests

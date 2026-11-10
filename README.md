@@ -4,7 +4,7 @@ Hands-on evaluation of a small retrieval-augmented, tool-using support agent wit
 [promptfoo](https://www.promptfoo.dev/): retrieval quality, grounding, tool-call correctness,
 run-to-run stability, and security (prompt injection, broken object-level authorization).
 
-Eleven small experiments (`p1`–`p11`). Each one answers a single question, changes one variable at
+Twelve small experiments (`p1`–`p12`). Each one answers a single question, changes one variable at
 a time, and records what the numbers do **not** show. Several of the most useful results are
 about the tests themselves being wrong.
 
@@ -30,6 +30,7 @@ p11 Chinese retrieval eval (from cached vectors) and checks that the numbers sti
 | 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
 | 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
 | 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. When each question–article pair was then labelled by hand, only 12 of the 18 "should answer" pairs were judged directly answerable, and against those labels the model gate had one stable error instead of five. | `p11` |
+| 12 | **A passing answer contained 150 words of the model arguing with itself.** Giving the generator three articles instead of one fixed the one retrieval miss and kept every refusal, for 32% more input tokens. Reading the 144 raw outputs then found three with the model's deliberation leaked into the customer-facing text in English, one of them after a first answer in Simplified Chinese. Two of the three had passed, because the check only looked for an answer and a correct citation. | `p12` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -379,6 +380,53 @@ reported.
   improvement on the same scale. One no-answer question ("can I pick up in store", with the
   shipping article) was labelled "partly" by the human and "does not answer" by the second annotator.
 
+### p12 — One article or three?
+Every experiment so far handed the generator only the top-ranked article. p8b lists that as a
+limitation, and in p11b it cost one question: the right article was ranked second, tied at 0.68.
+Here the only change is `k`, one or three articles in the prompt. Chinese corpus, `bge-m3`, no
+similarity threshold, three runs per question. The prompt asks the model to end its answer with
+the number of the article it used, such as `[2]`, and an answerable question passes only if the
+model answered **and** cited the right article.
+
+| Articles given | Answerable (18) | No-answer (6) | Right article in the prompt | Avg input tokens |
+|---|---|---|---|---|
+| 1 | 14/18 | 6/6 | 17/18 | 195 |
+| 3 | 15/18 | 6/6 | 18/18 | 258 |
+
+- The retrieval miss was fixed. With three articles the model cited the second one, the exchange
+  policy, in all three runs. One of those runs is still scored as a failure; see below.
+- More context did not break the refusals. All six no-answer questions were declined in all 18
+  runs under both settings, for 32% more input tokens.
+- The rest of the difference is not signal. On questions the p11c labeller called partial,
+  behaviour flipped between settings with no pattern: "when will my package arrive" was answered
+  3/3 with one article and declined 3/3 with three, and "my login link expired" went the other
+  way. On the 12 pairs labelled directly answerable, both settings scored 11/12.
+
+**Reading the outputs changed the result.** The registered check looks for an answer and a
+correct citation. Three of the 144 outputs also contained the model's own deliberation, in
+English, inside the customer-facing text ("Wait, I must reply in the user's language…"). One of
+them first answered in Simplified Chinese; another carried about 150 English words on whether it
+ought to refuse. Two of the three had been scored as passes. `audit.py` adds two rule-based checks
+(no English beyond the product terms in the corpus; no characters from a list of common
+Simplified-only forms) and re-scores the saved outputs without new model calls:
+
+| Articles given | Answerable, registered check | Answerable, with the two added checks |
+|---|---|---|
+| 1 | 14/18 | 13/18 |
+| 3 | 15/18 | 14/18 |
+
+- The check was also wrong in the other direction. "If the item is unopened you can exchange it
+  within 30 days [2]. If it has been opened," followed by the refusal sentence, is arguably the
+  best available answer to "I got the wrong size, can I swap it". It was scored as a refusal
+  because the refusal sentence appears in it.
+- It also counts "orders ship within 2 business days, but the article gives no delivery time, so
+  I can't say when it will arrive [1]" as an answer.
+- p11b's 144 saved outputs were re-read with the same two checks and none was flagged. Three in
+  144 against none in 144 is too few to blame the citation instruction.
+- **Caveat:** the two added checks were written after seeing the outputs, so 14 → 13 and 15 → 14
+  show what the first check missed, not a pre-registered result. The Simplified-character list is
+  short and hand-made. The flagged outputs are printed in full in `audit_output.txt`.
+
 ## Limitations
 
 - Tiny corpus (4 documents in p1–p7, 12 in p8 and p11) and small test sets; results show method, not benchmark numbers.
@@ -410,6 +458,7 @@ python3 ../p4/gate.py ../p4/results.json --provider v3-最小修正 --min-pass 0
 cd ../p7 && promptfoo eval --no-cache --repeat 5 -o results.json
 cd ../p10 && promptfoo eval --no-cache -o results.json; python3 analyze.py   # no API key required
 cd ../p11 && promptfoo eval --no-cache -o results.json; python3 summarize.py # no API key or Ollama required
+cd ../p12 && promptfoo eval --no-cache --repeat 3 -o results.json; python3 summarize.py; python3 audit.py
 promptfoo view
 ```
 
@@ -426,6 +475,7 @@ p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid r
                                                p9/  grader reliability: dataset, labelling tool, analysis
                                                p10/ check audit: saved answers, UI render model, two versions of five checks
                                                p11/ p8 and p8b in Traditional Chinese: tokenisers, embedding models, threshold diagnosis, gating, hand labels
+                                               p12/ one article vs three in the prompt, citation check, output audit
                                                ci/  checks run by GitHub Actions
 ```
 

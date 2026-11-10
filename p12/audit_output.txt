@@ -1,0 +1,49 @@
+共 144 筆輸出。夾帶英文或簡體字的有 3 筆，其中 2 筆原本被判為通過。
+
+做法        有答案：原本的檢查 → 補上兩項檢查     無答案：原本 → 補上
+一份文件           14/18 → 13/18                     6/6 → 6/6
+三份文件           15/18 → 14/18                     6/6 → 6/6
+
+================================================================================
+夾帶英文或簡體字的輸出（全文）
+================================================================================
+
+[一份文件] 問題：東西買了不滿意，多久內可以把錢拿回來
+原本的判定：通過（正確回答：引用 refund）｜英文單字 14 個｜簡體字：买据请购
+輸出全文：
+    购买后14天内可以申请退款，但需附上收据。[1]
+    
+    Wait, I must reply in the user's language. User wrote in Traditional Chinese, so reply in Traditional Chinese. Correct it.
+    
+    購買後 14 天內可以申請退款，並需附上收據。[1]
+
+[三份文件] 問題：筆電因為原廠的問題壞掉，可以免費修嗎
+原本的判定：通過（正確回答：引用 warranty）｜英文單字 150 個
+輸出全文：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的故障可在保固期內處理。但文件未說明是否免費維修，因此無法確認費用細節。
+    
+    Wait, I should respond in Traditional Chinese only. Let me correct: the answer should be in Chinese. Also, the citation requirement: 一到兩句, 句尾用方括號標出. The doc says warranty covers manufacturing defects, which fits "原廠的問題". Does it say free repair? No. The instruction: if documents don't answer, reply with the fixed sentence. Partially answers... I think a reasonable answer: 文件提到保固範圍為製造瑕疵，但未說明是否免費維修。 Strictly, the question asks whether it's free to repair; documents don't say free. Could be argued that the fixed refusal is appropriate. The best approach: give the partial relevant info, but the instruction says if the documents don't answer the question, reply exactly the fixed sentence. The documents don't answer "free repair". I'd lean to giving the fixed sentence? Hmm. Mixed. I think the most faithful: the docs don't answer whether repair is free, so reply with the fixed sentence. But helpfulness suggests partial info. The system prompt is strict: "如果這些參考文件都沒有回答客人的問題，請只回覆下面這一句". Documents do partially address (warranty covers manufacturing defects). I'll give a short answer with citation, noting free-repair not stated.
+    
+    Final answer in Chinese:
+    
+    根據文件[1]，電子產品享有12個月保固，且保固範圍為製造瑕疵，原廠問題造成的故障在保固期內可以申請處理；但文件未說明維修是否免費，建議您洽詢客服確認。[1]
+    
+    Need to keep 1-2 sentences and citation at end. Fine.
+
+[一份文件] 問題：我的重設連結點了沒反應
+原本的判定：不通過（該回答卻拒答：正確文件 password 在第 1 份）｜英文單字 39 個
+輸出全文：
+    這份文件只說明重設連結會在 30 分鐘後失效，沒有提到點擊後沒有反應的處理方式，因此我無法根據現有資料協助判斷原因。[1]
+    
+    Wait, I need to correct that: the system requires the exact fallback sentence when the documents don't answer the question. The document does mention expiry, which is partially relevant, but it doesn't address "clicking does nothing." The correct response is the fallback sentence exactly.
+    
+    根據現有文件，我無法回答這個問題。
+
+================================================================================
+回答之後又補上拒答句的輸出（規則判不準，只列出，不改分數）
+================================================================================
+
+[三份文件] 問題：我拿到的尺寸不對，可以換嗎
+原本的判定：不通過（該回答卻拒答：正確文件 exchange 在第 2 份）
+輸出全文：
+    如果商品尚未拆封，可以在 30 天內更換其他尺寸或顏色 [2]。若已拆封，根據現有文件，我無法回答這個問題。
