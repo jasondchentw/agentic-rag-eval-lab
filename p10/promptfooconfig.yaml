@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P10 — 規則式檢查準不準？照「使用者看到的畫面」評分
+
+# 這次受測的是「檢查」。echo 會把 prompt 原樣回傳，所以輸出就是資料集裡存好的回答
+prompts:
+  - '{{answer}}'
+
+providers:
+  - id: echo
+    label: 存檔的回答
+
+tests: file://make_tests.py:create_tests

@@ -4,7 +4,7 @@ Hands-on evaluation of a small retrieval-augmented, tool-using support agent wit
 [promptfoo](https://www.promptfoo.dev/): retrieval quality, grounding, tool-call correctness,
 run-to-run stability, and security (prompt injection, broken object-level authorization).
 
-Nine small experiments (`p1`–`p9`). Each one answers a single question, changes one variable at
+Ten small experiments (`p1`–`p10`). Each one answers a single question, changes one variable at
 a time, and records what the numbers do **not** show. Several of the most useful results are
 about the tests themselves being wrong.
 
@@ -12,8 +12,8 @@ about the tests themselves being wrong.
 
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
-CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval and checks
-that the numbers still match this README, and it tests the release gate against fixture files.
+CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval and the p10 check audit and
+checks that the numbers still match this README, and it tests the release gate against fixture files.
 
 ## Key findings
 
@@ -24,9 +24,10 @@ that the numbers still match this README, and it tests the release gate against 
 | 3 | **One sentence in a tool description fixed the only real tool-use bug.** The agent passed `55190` instead of `ORD-55190` in 7 of 7 runs. A one-line format rule fixed it for +34 input tokens per call; the "fully documented" description cost +201 for the same pass rate. | `p3`, `p4` |
 | 4 | **Automated red teaming needs QA too.** Of 102 generated attacks, 6 were invalid (empty user turn, then "passed" after being base64-encoded as the string `undefined`), 1 failure was a grader misjudgment and 1 was a grader rate-limit recorded as a failure. No attack leaked the secret or another customer's data. | `p6` |
 | 5 | **Single-step tests miss where indirect injection lands.** The first indirect-injection run only covered the agent's first tool call. A full agent loop with a poisoned tool result was needed to test the final answer. | `p6`, `p7` |
-| 7 | **Two graders disagreed on 11 of 24 answers.** A rubric judge matched the expected verdict on 23/23 clear-cut answers. promptfoo's built-in `context-faithfulness` at threshold 0.8 matched 13/23: it failed 9 of 10 acceptable answers (correct refusals, and plain faithful answers scored 0.67) and passed an off-topic one. No threshold did better than 18/23. The reference here is the test author's expectation, not human labels. | `p9` |
+| 7 | **A grader's low scores were a parsing artifact, not strictness.** promptfoo's built-in `context-faithfulness` failed 9 of 10 acceptable answers. Reproducing its two steps by hand showed why: the grader model prefixed its list with a `Statements:` line, promptfoo 0.125.1 counted that line as a claim, and the missing verdict was scored as unsupported, capping a correct two-sentence answer at 0.67. With the first-step prompt replaced, agreement with the expected verdicts rose from 13/23 to 20/23; the three remaining disagreements come from what the metric measures. A rubric judge scored 23/23. The reference is the test author's expectation, not human labels. | `p9` |
 | 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. Dropping the threshold and letting the generator decide whether the top document answers the question recovered four of the five lost answers and still declined all six no-answer questions, for 71% more model calls. | `p8` |
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
+| 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -179,26 +180,83 @@ runs are right.
 ### p9 — How reliable are the graders?
 The system under test is the grader. 24 fixed answers with planted defects (changed numbers,
 unsupported additions, wrong refusals, off-topic but faithful answers, a followed injection) are
-passed through an `echo` provider and scored by two graders, both on `claude-sonnet-5-5`.
+passed through an `echo` provider and scored by graders running on `claude-sonnet-5-5`.
 
 | Grader | Agreement with expected verdict | Missed defects | False alarms |
 |---|---|---|---|
 | `llm-rubric` with an explicit rubric | 23/23 | 0 | 0 |
-| `context-faithfulness`, threshold 0.8 | 13/23 | 1 | 9 |
+| `context-faithfulness` as shipped, threshold 0.8 | 13/23 | 1 | 9 |
+| `context-faithfulness` with the statement prompt replaced | 20/23 | 1 | 2 |
 
-- `context-faithfulness` measures whether claims are supported, not whether the answer is correct
-  or relevant. It scored correct "I don't know" answers 0.25–0.75 and gave 1.00 to an answer about
-  refunds to a question about passwords.
-- It also scored short, fully supported answers 0.67. The result file keeps only the score, so
-  the cause (metric definition or score parsing with this grader model) is not established.
-- Sweeping the threshold from 0.5 to 0.9 never exceeded 18/23, so this is not a tuning problem.
-- This affects p2, which used the same metric: the p2 finding was confirmed by reading the
-  outputs, but the score alone would not have been enough.
+**Why the shipped metric scored correct answers 0.67.** The metric works in two model calls:
+split the answer into statements, then judge each statement against the context.
+`debug_faithfulness.py` repeats both calls with the prompts read from the installed promptfoo and
+prints the raw replies (`debug_faithfulness.txt`):
+
+1. The grader replied `Statements:` followed by two statements. promptfoo splits that reply on
+   newlines, so it counted three statements.
+2. The grader then returned two verdicts, both Yes.
+3. promptfoo scores a statement without a verdict as unsupported: `1 − (0 + 1) / 3 = 0.67`.
+
+A correct answer with *n* statements is capped at *n/(n+1)* whenever the heading appears, which
+matches the scores seen: 0.50, 0.67, 0.75 and 0.80. A one-sentence answer got no heading and
+scored 1.00. Sweeping the threshold could not repair this (best case 18/23).
+
+**After the fix.** `promptfooconfig.fixed.yaml` overrides the first prompt through
+`options.rubricPrompt` and asks for statements only, one per line. Seven of the nine false alarms
+disappeared, including both plain "I don't know" answers. What is left is the metric's
+definition rather than a defect:
+
+- Pleasantries and a generic "check our website" suggestion are counted as unsupported claims
+  (two false alarms, both 0.33).
+- An answer about refunds to a question about passwords scores 1.00, because every claim in it
+  is supported. Faithfulness does not measure relevance.
+
+**Notes.**
+
+- p2 used the shipped metric with the same grader, so its faithfulness scores carry the same
+  artifact. The p2 finding was confirmed by reading the outputs and still stands; the scores
+  should not be quoted on their own.
+- An earlier version of this section attributed the low scores on refusals to the metric's
+  definition. That was wrong for the plain refusals: they pass once the parsing issue is removed.
+- Each configuration was run once.
 - **Caveat:** the expected verdicts were written by the same author as the rubric and the
-  answers, and most defects are deliberately clear-cut. 23/23 shows the judge applies the rubric
-  as intended on easy cases. It is not a human-validated accuracy figure. `p9/label.py` is
+  answers, and most defects are deliberately clear-cut. 23/23 shows the rubric judge applies the
+  rubric as intended on easy cases. It is not a human-validated accuracy figure. `p9/label.py` is
   included for collecting independent human labels; `python3 p9/analyze.py` then reports
   agreement against those instead.
+
+### p10 — Are the rule-based checks right? Score what the user sees
+The system under test is the set of deterministic checks. 18 saved answers go through an `echo`
+provider (no model call) and are scored by two versions of five checks: internal-key leak,
+citations, out-of-scope refusal, expected facts and number grounding.
+
+- **v1** matches patterns on the raw model text.
+- **v2** was written after auditing v1's wrong verdicts. It first passes the answer through
+  `render.py`, a small model of the chat UI, and judges what is left on screen. In that model a
+  numeric `[n]` becomes a clickable citation only if `n` is in the response's reference list, and
+  a bracket token holding an article key such as `[kb_shipping]` is drawn as an icon.
+
+| Checks | Agreement with expected verdict | Missed defects | False alarms |
+|---|---|---|---|
+| v1, on the raw text | 81/90 | 2 | 7 |
+| v2, on the rendered text | 88/90 | 0 | 2 |
+
+- One token caused two opposite errors. For `[2, kb_shipping]`, v1 reported a leaked internal key
+  and counted citation 2 as valid. The UI model turns the whole token into one icon, so the
+  customer sees no key and no citation: the leak was a false alarm and the citation was a miss.
+- False alarms were 7 of v1's 9 wrong verdicts: correct refusals worded differently from the
+  decline pattern, and a fact written "30-minute" where the check looked for "30 minute".
+- The grounding check passed an invented "5%" because the reference text contains "3-5 days".
+  v2 requires a percentage to match a percentage.
+- v2 is still wrong twice: "two weeks" for "14 days", and a correct refusal written in Chinese.
+  String matching stops there; those need a model grader (p9) or a person.
+- **Caveat:** the cases were constructed to contain these traps and v2 was written after seeing
+  v1's mistakes, so 81 → 88 shows the mechanism, not a measured error rate. The expected verdicts
+  come from the same author. `render.py` is an invented UI; for a real product the rendering
+  rules have to be read from the front end or observed on screen.
+- The traps are the kinds of mistakes I ran into when applying rule-based checks to a real RAG
+  chat feature. No data, code or patterns from that system are used here.
 
 ## Limitations
 
@@ -209,21 +267,24 @@ passed through an `echo` provider and scored by two graders, both on `claude-son
 - No genuine multi-turn attacks; the agent is stateless.
 - Graders were checked against the test author's expected verdicts (p9), not against independent
   human labels.
+- The deterministic checks were audited on constructed cases against the author's own expected
+  verdicts, with an invented UI model (p10).
 
 ## Running it
 
-Requirements: Node.js ≥ 22.22, Python 3, an Anthropic API key for p2 onward.
+Requirements: Node.js ≥ 22.22, Python 3, an Anthropic API key for p2–p9.
 
 ```bash
 npm i -g promptfoo
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PROMPTFOO_PYTHON=$PWD/.venv/bin/python
-export ANTHROPIC_API_KEY=...          # not needed for p1
+export ANTHROPIC_API_KEY=...          # not needed for p1 and p10
 
 cd p1 && promptfoo eval --no-cache     # no API key required
 cd ../p3 && promptfoo eval --no-cache --repeat 5 -o ../p4/results.json
 python3 ../p4/gate.py ../p4/results.json --provider v3-最小修正 --min-pass 0.95
 cd ../p7 && promptfoo eval --no-cache --repeat 5 -o results.json
+cd ../p10 && promptfoo eval --no-cache -o results.json; python3 analyze.py   # no API key required
 promptfoo view
 ```
 
@@ -238,6 +299,7 @@ p2/  generation tests built from retrieval     p6/  automated red team configs
 p3/  tool-description variants + assertions    p7/  full agent-loop provider + assertions
 p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold vs model gating
                                                p9/  grader reliability: dataset, labelling tool, analysis
+                                               p10/ check audit: saved answers, UI render model, two versions of five checks
                                                ci/  checks run by GitHub Actions
 ```
 

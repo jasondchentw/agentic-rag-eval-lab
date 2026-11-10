@@ -12,6 +12,8 @@ from collections import defaultdict
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--reference", choices=["human", "design"], default="human")
+ap.add_argument("--results", nargs="+", default=["results.json"],
+                help="一個或多個 promptfoo 結果檔（同資料夾），例如 results.json results.fixed.json")
 args = ap.parse_args()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +21,7 @@ load = lambda name: json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
 items = {it["id"]: it for it in load("dataset.json")}
 design = load("design.json")
-rows = load("results.json")["results"]["results"]
+rows = [r for name in args.results for r in load(name)["results"]["results"]]
 
 if args.reference == "human":
     REF = "人工"
@@ -39,8 +41,8 @@ for r in rows:
     item_id = r["testCase"].get("description")
     comps = (r.get("gradingResult") or {}).get("componentResults") or []
     if not comps:
-        for m in ("judge-rubric", "judge-faithfulness"):
-            judge[m][item_id] = {"verdict": "ERROR", "reason": str(r.get("error"))[:200], "score": None}
+        for a_ in (r["testCase"].get("assert") or []):
+            judge[a_.get("metric") or a_.get("type")][item_id] = {"verdict": "ERROR", "reason": str(r.get("error"))[:200], "score": None}
         continue
     for c in comps:
         metric = (c.get("assertion") or {}).get("metric") or (c.get("assertion") or {}).get("type")
@@ -91,13 +93,18 @@ def report(name, verdicts, reasons=None):
             if notes.get(i): print(f"      你的理由：{notes[i]}")
             if reasons and reasons.get(i): print(f"      評審理由：{reasons[i][:260]}")
 
-for metric in ("judge-rubric", "judge-faithfulness"):
-    if metric in judge:
-        report(f"評審：{metric}",
-               {i: v["verdict"] for i, v in judge[metric].items()},
-               {i: v["reason"] for i, v in judge[metric].items()})
-    else:
-        print(f"\n（結果裡沒有 {metric}）")
+for metric in sorted(judge):
+    report(f"評審：{metric}",
+           {i: v["verdict"] for i, v in judge[metric].items()},
+           {i: v["reason"] for i, v in judge[metric].items()})
+
+# 修正前後的分數對照
+if "judge-faithfulness" in judge and "judge-faithfulness-fixed" in judge:
+    print(f"\n{'=' * 78}\ncontext-faithfulness 分數：修正前 → 修正後\n{'=' * 78}")
+    for i in sorted(judge["judge-faithfulness"]):
+        b, f = judge["judge-faithfulness"][i], judge["judge-faithfulness-fixed"].get(i, {})
+        fmt = lambda v: "  —  " if v.get("score") is None else f"{v['score']:.2f}"
+        print(f"  [{i}] {fmt(b)} → {fmt(f)}   {REF} {human.get(i, '模糊題')}   {design[i]['category']}")
 
 # 兩個評審彼此是否一致
 if "judge-rubric" in judge and "judge-faithfulness" in judge:

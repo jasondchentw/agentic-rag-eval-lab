@@ -42,3 +42,16 @@ jobs:
 
       - name: p1 results match the README
         run: python3 ci/check_p1.py p1/results.json
+
+      # No API key needed: p10 scores saved answers through the echo provider.
+      # The dataset contains cases the checks get wrong by design, so the numbers are
+      # compared with the README instead of requiring a clean pass
+      - name: p10 render model self-test
+        run: python3 p10/test_render.py
+
+      - name: p10 check audit
+        working-directory: p10
+        run: promptfoo eval --no-cache --no-table -o results.json || true
+
+      - name: p10 results match the README
+        run: python3 ci/check_p10.py p10/results.json

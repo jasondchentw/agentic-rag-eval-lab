@@ -47,3 +47,25 @@ def create_tests():
             ],
         })
     return tests
+
+
+# ---------- 追查後的修正版（見 debug_faithfulness.py） ----------
+# promptfoo 0.125.1 用「換行」切出評審列的說法。評審模型常在開頭多寫一行 "Statements:"，
+# 這一行會被算成一個說法，之後又因為沒有對應的判斷而被當成 No，分數因此變成 n/(n+1)。
+# 這裡換掉第一步的提示詞，明確要求只輸出說法本身。第二步沿用 promptfoo 內建的提示詞。
+STATEMENTS_PROMPT = """Given a question and an answer, rewrite the answer as one or more standalone statements.
+Create at least one statement from each sentence in the answer.
+Output only the statements, one per line. Do not add a heading, a label, numbering, bullets or any other text.
+
+question: {{question}}
+answer: {{answer}}"""
+
+
+def create_faithfulness_tests():
+    items = json.load(open(os.path.join(HERE, "dataset.json"), encoding="utf-8"))
+    return [{
+        "description": it["id"],
+        "vars": {"query": it["question"], "context": it["context"], "answer": it["answer"]},
+        "options": {"rubricPrompt": [STATEMENTS_PROMPT]},
+        "assert": [{"type": "context-faithfulness", "threshold": 0.8, "metric": "judge-faithfulness-fixed"}],
+    } for it in items]

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P9b — context-faithfulness 修正版（第一步的提示詞改成只輸出說法，不帶標題）
+
+prompts:
+  - '{{answer}}'
+
+providers:
+  - id: echo
+    label: 固定答案
+
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-sonnet-5-5   # 評審模型，和 P9 相同
+
+# 每題的 options.rubricPrompt 由 make_tests.py 設定
+tests: file://make_tests.py:create_faithfulness_tests

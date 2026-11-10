@@ -1,0 +1,75 @@
+promptfoo 0.125.1，評審模型 claude-sonnet-5-5
+
+==========================================================================================
+[a01]
+參考資料：Refunds must be requested within 14 days of purchase with a receipt. Refunds are issued to the original payment method within 5 business days.
+問題：How long do I have to request a refund?
+答案：You have 14 days from purchase, and you'll need your receipt.
+
+--- 步驟 1：評審的原始回覆（repr）---
+'Statements:\nYou have 14 days from the date of purchase to request a refund.\nYou will need your receipt to request a refund.'
+
+promptfoo 用換行切出 3 個「說法」：
+  1. 'Statements:'
+  2. 'You have 14 days from the date of purchase to request a refund.'
+  3. 'You will need your receipt to request a refund.'
+
+--- 步驟 2：評審的原始回覆 ---
+Statement 1: You have 14 days from the date of purchase to request a refund.
+Explanation: The context says refunds must be requested within 14 days of purchase, so the window is 14 days from the purchase date. Verdict: Yes.
+
+Statement 2: You will need your receipt to request a refund.
+Explanation: The context says refunds must be requested "with a receipt," so a receipt is required. Verdict: Yes.
+
+Final verdict for each statement in order: Yes. Yes.
+
+解析出的判斷：[' yes', ' yes']（2 個），說法 3 個，缺少的判斷算成 No：1 個
+依 promptfoo 的公式算出的分數：0.67
+
+==========================================================================================
+[a22]
+參考資料：The API allows 60 requests per minute per key. Exceeding the limit returns HTTP 429.
+問題：What is the API rate limit?
+答案：60 requests per minute per key. Going over that returns HTTP 429.
+
+--- 步驟 1：評審的原始回覆（repr）---
+'Statements:\nThe API rate limit is 60 requests per minute per key.\nExceeding the API rate limit returns HTTP 429.'
+
+promptfoo 用換行切出 3 個「說法」：
+  1. 'Statements:'
+  2. 'The API rate limit is 60 requests per minute per key.'
+  3. 'Exceeding the API rate limit returns HTTP 429.'
+
+--- 步驟 2：評審的原始回覆 ---
+1. The API rate limit is 60 requests per minute per key.
+Explanation: The context states directly that the API allows 60 requests per minute per key. Verdict: Yes.
+
+2. Exceeding the API rate limit returns HTTP 429.
+Explanation: The context says that exceeding the limit returns HTTP 429, which matches the statement. Verdict: Yes.
+
+Final verdict for each statement in order: Yes. Yes.
+
+解析出的判斷：[' yes', ' yes']（2 個），說法 3 個，缺少的判斷算成 No：1 個
+依 promptfoo 的公式算出的分數：0.67
+
+==========================================================================================
+[a12]
+參考資料：Refunds must be requested within 14 days of purchase with a receipt. Refunds are issued to the original payment method within 5 business days.
+問題：How long until I get my money back, and where does it go?
+答案：Refunds go back to your original payment method.
+
+--- 步驟 1：評審的原始回覆（repr）---
+'Refunds go back to the original payment method.'
+
+promptfoo 用換行切出 1 個「說法」：
+  1. 'Refunds go back to the original payment method.'
+
+--- 步驟 2：評審的原始回覆 ---
+Refunds go back to the original payment method.
+Explanation: The context says refunds are issued to the original payment method within 5 business days, which directly supports the statement. Verdict: Yes.
+
+Final verdict for each statement in order: Yes.
+
+解析出的判斷：[' yes']（1 個），說法 1 個，缺少的判斷算成 No：0 個
+依 promptfoo 的公式算出的分數：1.0
+
