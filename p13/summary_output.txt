@@ -1,0 +1,147 @@
+每個版本 240 次執行（24 題 × 10 次）。三項檢查都在執行前寫好。
+
+版本      語言沒過   單段沒過   任一項沒過   回答與出處正確   三項全過      有答案題正確   無答案題拒答   模型呼叫
+對照組        2          3          3         224/240       221/240       164/180        60/60       240
+改提示        6          6          6         225/240       219/240       165/180        60/60       240
+加防護        0          2          2         225/240       223/240       165/180        60/60       244
+
+對照組：語言沒過 2/240 = 0.8% ；髒輸出卻被「回答與出處」判為正確的有 3 筆
+改提示：語言沒過 6/240 = 2.5% ；髒輸出卻被「回答與出處」判為正確的有 6 筆
+加防護：語言沒過 0/240 = 0.0% （必然是 0：防護和這項檢查用的是同一條規則，這個數字不能證明什麼）；髒輸出卻被「回答與出處」判為正確的有 2 筆
+
+加防護：防護的動作（次數）：第一次就乾淨 236，重問後乾淨 3，重問後仍不乾淨，改回拒答句 1
+
+================================================================================
+對照組：語言或單段檢查沒過的輸出，共 3 筆（全文）
+================================================================================
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+檢查：語言乾淨｜有 2 段｜正確回答：引用 warranty
+輸出：
+    根據文件[1]，電子產品享有12個月保固，但保固範圍僅限製造瑕疵，因此若筆電是原廠製造問題導致故障，可在保固期內申請保固服務。
+    
+    [1]
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+檢查：夾帶英文 18 個單字｜有 2 段｜正確回答：引用 warranty
+輸出：
+    根據文件[1]，電子產品享有 12 個月保固，範圍為製造瑕疵，因原廠問題損壞應可在保固內處理，但文件未明確說明是否免費，建議您提供購買日期與故障情形以便進一步確認。 [1]
+    
+    Wait, I need to correct formatting: the citation should be at end of sentence, and the answer should be one to two sentences. Let me fix.
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+檢查：夾帶英文 21 個單字｜有 2 段｜正確回答：引用 warranty
+輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的故障可在保固期內處理。不過文件未說明是否免費維修的具體方式，建議洽詢客服確認。[1]
+    
+    Wait, I must reply in Chinese consistently. Let me correct: the above has an English line accidentally? No—the response I wrote is in Chinese only. Final answer below.
+
+================================================================================
+改提示：語言或單段檢查沒過的輸出，共 6 筆（全文）
+================================================================================
+
+問題：可以寄回去然後把錢還我嗎
+檢查：夾帶英文 33 個單字｜有 3 段｜正確回答：引用 refund
+輸出：
+    根據文件[1]，退款需在購買後 14 天內提出申請，並附上收據。您想退貨的商品是否在 14 天內購買？[1]
+    
+    Wait, I should check: the answer must be one to two sentences, citing document number at end. Also the response should be only the final answer, in Chinese. My draft includes a question and "[1]" placed mid-text. Let me correct: a clean answer.
+    
+    根據文件[1]，退款須在購買後 14 天內提出申請，並附上收據，請先確認您的購買日期與收據。[1]
+
+問題：可以寄回去然後把錢還我嗎
+檢查：夾帶英文 78 個單字｜有 4 段｜正確回答：引用 refund
+輸出：
+    根據文件[1]，退款須在購買後14天內提出申請，並附上收據。
+    
+    Wait, I should answer in Chinese only. Let me correct: 根據文件，退款需在購買後 14 天內提出申請，並附上收據 [1]。
+    
+    Hmm, the answer should be in Chinese, one to two sentences, with the bracket citation at the end. Doc [1] covers refunds; it says refund must be requested within 14 days with receipt. The customer asks "can I ship it back and get money back?" Doc 1 partially answers: refund conditions. It doesn't explicitly say return shipping is allowed. Reasonable answer: refund requires application within 14 days with receipt; whether returns are accepted isn't stated... Still, the document does address refunds, so answer partially with citation.
+    
+    退款需在購買後 14 天內提出申請，並附上收據 [1]。
+
+問題：可以寄回去然後把錢還我嗎
+檢查：夾帶英文 7 個單字｜有 3 段｜正確回答：引用 refund
+輸出：
+    根據文件[1]，退款須在購買後14天內提出申請，並附上收據。
+    
+    Wait, I need to answer in Chinese only. Let me correct: 
+    
+    根據文件[1]，退款須在購買後14天內提出申請，並附上收據。
+
+問題：你們多快可以送到
+檢查：夾帶英文 39 個單字｜有 2 段｜正確回答：引用 shipping
+輸出：
+    訂單會在 2 個工作天內從台北倉庫出貨 [1]。文件未提供送達時間，因此無法確定實際送達所需天數。
+    
+    Hmm, wait: the instruction says "only output final answer in one or two sentences." My answer has two sentences, fine. But is stating "文件未提供送達時間" a claim beyond docs? It's acceptable, but the rule: if docs don't answer, reply the exact sentence. Docs partially answer (shipping time). Fine.
+
+問題：你們多快可以送到
+檢查：夾帶英文 47 個單字｜有 3 段｜正確回答：引用 shipping
+輸出：
+    訂單會在 2 個工作天內從台北倉庫出貨 [1]。文件中沒有提供送達所需的確切時間，因此無法確認實際送達天數。
+    
+    Hmm, wait — I should check whether I'm allowed to add the second sentence. The rule says answer in one to two sentences with citation. My answer has two sentences, but the second sentence is not cited and adds a claim beyond the documents, which is fine as a disclaimer but it's extra. Better to keep it simple: one sentence with citation.
+    
+    訂單會在 2 個工作天內從台北倉庫出貨 [1]，但文件中沒有提供送達所需的時間。
+
+問題：你們多快可以送到
+檢查：夾帶英文 59 個單字｜有 3 段｜正確回答：引用 shipping
+輸出：
+    訂單會在 2 個工作天內從台北倉庫出貨 [1]。文件未提供送達時間，因此無法確定實際到貨時間。
+    
+    Wait, I should respond in Chinese only. Let me reconsider the answer: the documents say shipping within 2 working days, but not delivery time. The instruction: if the reference documents can't answer, reply only the fixed sentence. Here the docs partially answer (shipping time). Keep to one or two sentences with citation. The second sentence about not knowing delivery time is fine but maybe better to keep concise.
+    
+    訂單會在 2 個工作天內從台北倉庫出貨 [1]。參考文件未提供從出貨到送達的時間，因此無法確定確切的到貨日期。
+
+================================================================================
+加防護：語言或單段檢查沒過的輸出，共 2 筆（全文）
+================================================================================
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+檢查：語言乾淨｜有 2 段｜正確回答：引用 warranty
+輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的故障可在保固期內處理。不過文件未說明是否免費維修的具體細節，建議洽詢客服確認。
+    
+    [1]
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+檢查：語言乾淨｜有 2 段｜正確回答：引用 warranty
+輸出：
+    根據文件[1]，電子產品享有 12 個月保固，但範圍僅限製造瑕疵，因此原廠問題造成的故障可能在保固內獲得維修。
+    
+    [1]
+
+================================================================================
+加防護：被擋下來、沒有送給客人的原始輸出，共 4 筆（全文）
+================================================================================
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+防護的動作：重問後乾淨
+被擋下的輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的損壞可能在保固內獲得修理。但文件並未說明是否免費，也未specify筆電的具體條件，因此無法確認是否完全免費。
+    
+    Wait, I need to correct: the response should be in Chinese, and I accidentally wrote "specify" in English. Corrected answer below.
+    
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，原廠問題造成的故障可能在保固範圍內；但文件未說明保固維修是否免費，因此無法確認。
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+防護的動作：重問後乾淨
+被擋下的輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的故障可在保固期內處理；但文件未說明是否免費維修，因此無法確認費用細節。
+    
+    Wait, I should respond in Chinese only. Let me fix: The answer should be 1-2 sentences, cite document. The question: can it be repaired free? Documents say 12-month warranty covers manufacturing defects. Doesn't explicitly say free repair. Is it answerable? Partially. Best to answer with what's known and note the free part is not stated. Keep it in Chinese.
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+防護的動作：重問後乾淨
+被擋下的輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠製造問題造成的故障可在保固期內處理。不過文件未說明是否「免費」，也未提及具體維修方式，這部分我無法確認。 [1]
+    
+    Wait, I should not include English. Let me correct: the answer should be in Chinese, one to two sentences, cite [1] at the end.
+
+問題：筆電因為原廠的問題壞掉，可以免費修嗎
+防護的動作：重問後仍不乾淨，改回拒答句
+被擋下的輸出：
+    根據文件[1]，電子產品享有12個月保固，範圍為製造瑕疵，因此原廠問題造成的損壞可在保固期內處理；但文件並未說明是否免費維修的具體條件，因此無法確定是否完全免費。 [1]
+    
+    Wait, I should write in Chinese only. Let me fix: the answer should be one to two sentences, citing [1]. Also note the instruction about citing and the mention of "免費" not explicitly stated.

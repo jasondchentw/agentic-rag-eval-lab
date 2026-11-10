@@ -4,7 +4,7 @@ Hands-on evaluation of a small retrieval-augmented, tool-using support agent wit
 [promptfoo](https://www.promptfoo.dev/): retrieval quality, grounding, tool-call correctness,
 run-to-run stability, and security (prompt injection, broken object-level authorization).
 
-Twelve small experiments (`p1`–`p12`). Each one answers a single question, changes one variable at
+Thirteen small experiments (`p1`–`p13`). Each one answers a single question, changes one variable at
 a time, and records what the numbers do **not** show. Several of the most useful results are
 about the tests themselves being wrong.
 
@@ -31,6 +31,7 @@ p11 Chinese retrieval eval (from cached vectors) and checks that the numbers sti
 | 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
 | 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. When each question–article pair was then labelled by hand, only 12 of the 18 "should answer" pairs were judged directly answerable, and against those labels the model gate had one stable error instead of five. | `p11` |
 | 12 | **A passing answer contained 150 words of the model arguing with itself.** Giving the generator three articles instead of one fixed the one retrieval miss and kept every refusal, for 32% more input tokens. Reading the 144 raw outputs then found three with the model's deliberation leaked into the customer-facing text in English, one of them after a first answer in Simplified Chinese. Two of the three had passed, because the check only looked for an answer and a correct citation. | `p12` |
+| 13 | **Telling the model not to show its reasoning did not stop it; a check in code did.** With ten runs per question, the leak from p12 appeared in 2 of 240 outputs with the prompt unchanged and in 6 of 240 with an added "final answer only" line. An output guard blocked 4 and delivered none, for four extra calls and one lost answer. All 12 leaks came from 3 of the 24 questions, the ones where the article answers only part of the question; on one of them the rate was 30%. | `p13` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -427,6 +428,49 @@ Simplified-only forms) and re-scores the saved outputs without new model calls:
   show what the first check missed, not a pre-registered result. The Simplified-character list is
   short and hand-made. The flagged outputs are printed in full in `audit_output.txt`.
 
+### p13 — How often does the deliberation leak, and what stops it?
+p12 found the model's deliberation inside customer-facing answers, but from 3 cases in 144 and
+with checks written afterwards. Here all three checks are fixed before the run and every question
+runs ten times, 240 outputs per variant. Retrieval and the three-article prompt are p12's.
+
+- **Control**: p12's prompt, unchanged.
+- **Prompt fix**: one added line, "Output only the final answer for the customer. Do not write
+  out your reasoning or your corrections."
+- **Guard**: prompt unchanged. Code inspects the output before returning it; if it contains
+  English beyond the product names or Simplified characters, it asks once more, and if the second
+  output is also dirty it returns the refusal sentence.
+
+Checks: `decision` (p12's answer-and-citation check), `language` (the same rule the guard uses)
+and `singleParagraph` (no line breaks, which is independent of the guard).
+
+| Variant | Deliberation in the delivered output | Answer and citation correct | No-answer declined | Model calls |
+|---|---|---|---|---|
+| Control | 2/240 | 224/240 | 60/60 | 240 |
+| Prompt fix | 6/240 | 225/240 | 60/60 | 240 |
+| Guard | 0/240 (4 blocked) | 225/240 | 60/60 | 244 |
+
+- The prompt fix did not work. Six against two is not a significant increase (Fisher exact
+  p = 0.29), but it is not a fix either, and several leaked passages quote the new line while
+  breaking it.
+- The guard did. Four first outputs were blocked: three came back clean on the retry and one was
+  replaced by the refusal sentence. The cost was four extra calls in 240 and one lost answer.
+- The guard's 0 on `language` proves nothing, because the guard and that check are the same rule.
+  `singleParagraph` is the check that could have exposed a leak the guard cannot see, such as
+  deliberation written in Chinese. It found none in 240 outputs, so under about 1.3% by the rule
+  of three, and flagged only two answers that put the citation on a line of its own.
+- An overall rate hides where it happens. All 12 leaked first outputs (control, prompt fix and the
+  guard's blocked ones) came from 3 of the 24 questions, each one where the article answers only
+  part of the question: 6 of 20 runs for "can it be repaired for free" with the unchanged prompt,
+  and 3 of 10 each for two other questions with the prompt fix. The other 21 questions leaked in
+  none of 630 outputs. The leaked text shows the model weighing a partial answer against the
+  instruction to reply with the exact refusal sentence.
+- All eight leaked outputs that were delivered were scored correct by the answer-and-citation
+  check, as in p12.
+- **Caveats:** one model, one prompt, 24 questions. The rate depends on how many partly
+  answerable questions the set contains, so 0.8% is not a product-level figure. The guard only
+  knows English and a short list of Simplified characters. Flagged and blocked outputs are printed
+  in full in `summary_output.txt`.
+
 ## Limitations
 
 - Tiny corpus (4 documents in p1–p7, 12 in p8 and p11) and small test sets; results show method, not benchmark numbers.
@@ -459,6 +503,7 @@ cd ../p7 && promptfoo eval --no-cache --repeat 5 -o results.json
 cd ../p10 && promptfoo eval --no-cache -o results.json; python3 analyze.py   # no API key required
 cd ../p11 && promptfoo eval --no-cache -o results.json; python3 summarize.py # no API key or Ollama required
 cd ../p12 && promptfoo eval --no-cache --repeat 3 -o results.json; python3 summarize.py; python3 audit.py
+cd ../p13 && promptfoo eval --no-cache --repeat 10 -o results.json; python3 summarize.py
 promptfoo view
 ```
 
@@ -476,6 +521,7 @@ p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid r
                                                p10/ check audit: saved answers, UI render model, two versions of five checks
                                                p11/ p8 and p8b in Traditional Chinese: tokenisers, embedding models, threshold diagnosis, gating, hand labels
                                                p12/ one article vs three in the prompt, citation check, output audit
+                                               p13/ leak rate over ten runs: prompt fix vs output guard, with an independent check
                                                ci/  checks run by GitHub Actions
 ```
 

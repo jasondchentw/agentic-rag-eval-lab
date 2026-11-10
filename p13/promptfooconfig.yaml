@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P13 — 思考過程漏進回答：多常發生？改提示和加防護哪個有效？
+
+prompts:
+  - '{{query}}'
+
+# 檢索和文件數都一樣（三份），只差怎麼處理輸出
+providers:
+  - id: file://rag_guard.py
+    label: 對照組
+    config: { variant: base }
+  - id: file://rag_guard.py
+    label: 改提示
+    config: { variant: prompt }
+  - id: file://rag_guard.py
+    label: 加防護
+    config: { variant: guard }
+
+tests: file://make_tests.py:create_tests
