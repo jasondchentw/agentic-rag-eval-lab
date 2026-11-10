@@ -1,0 +1,14 @@
+{
+ "refund": "Refunds must be requested within 14 days of purchase with a receipt.",
+ "ratelimit": "The API allows 60 requests per minute per key.",
+ "password": "Password reset links expire after 30 minutes.",
+ "shipping": "Orders ship within 2 business days from the Taipei warehouse.",
+ "warranty": "Electronics carry a 12-month warranty covering manufacturing defects.",
+ "payment": "We accept Visa, Mastercard and bank transfer. Cash on delivery is not available.",
+ "cancel": "An order can be cancelled from the Orders page until it has been packed.",
+ "address": "The delivery address can be changed before the order is packed by contacting support.",
+ "invoice": "A tax invoice is emailed automatically once the order has been delivered.",
+ "account": "Deleting an account permanently removes saved addresses and order history after 30 days.",
+ "hours": "Support is available Monday to Friday, 9:00 to 18:00 Taipei time.",
+ "exchange": "Unopened items can be exchanged for a different size or colour within 30 days."
+}

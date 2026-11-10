@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P8 — 語意搜尋能不能修好 P1 的同義詞問題？
+
+prompts:
+  - '{{query}}'
+
+# 同一份知識庫、同一組題目，只換檢索方法。門檻讀自 threshold.json（由開發題決定）
+providers:
+  - id: file://retrievers.py
+    label: v1-bm25
+    config: { mode: bm25 }
+  - id: file://retrievers.py
+    label: v3-語意搜尋
+    config: { mode: semantic }
+  - id: file://retrievers.py
+    label: v4-混合搜尋
+    config: { mode: hybrid }
+
+tests: file://make_tests.py:create_tests

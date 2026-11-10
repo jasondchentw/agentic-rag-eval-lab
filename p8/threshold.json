@@ -1,0 +1,11 @@
+{
+ "model": "all-minilm",
+ "semantic": 0.45,
+ "hybrid": 0.25,
+ "tuned_on": "dev",
+ "dev_correct": {
+  "semantic": 10,
+  "hybrid": 10
+ },
+ "dev_total": 12
+}

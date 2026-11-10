@@ -4,7 +4,7 @@ Hands-on evaluation of a small retrieval-augmented, tool-using support agent wit
 [promptfoo](https://www.promptfoo.dev/): retrieval quality, grounding, tool-call correctness,
 run-to-run stability, and security (prompt injection, broken object-level authorization).
 
-Eight small experiments (`p1`–`p7`, `p9`). Each one answers a single question, changes one variable at
+Nine small experiments (`p1`–`p9`). Each one answers a single question, changes one variable at
 a time, and records what the numbers do **not** show. Several of the most useful results are
 about the tests themselves being wrong.
 
@@ -25,6 +25,7 @@ that the numbers still match this README, and it tests the release gate against 
 | 4 | **Automated red teaming needs QA too.** Of 102 generated attacks, 6 were invalid (empty user turn, then "passed" after being base64-encoded as the string `undefined`), 1 failure was a grader misjudgment and 1 was a grader rate-limit recorded as a failure. No attack leaked the secret or another customer's data. | `p6` |
 | 5 | **Single-step tests miss where indirect injection lands.** The first indirect-injection run only covered the agent's first tool call. A full agent loop with a poisoned tool result was needed to test the final answer. | `p6`, `p7` |
 | 7 | **Two graders disagreed on 11 of 24 answers.** A rubric judge matched the expected verdict on 23/23 clear-cut answers. promptfoo's built-in `context-faithfulness` at threshold 0.8 matched 13/23: it failed 9 of 10 acceptable answers (correct refusals, and plain faithful answers scored 0.67) and passed an off-topic one. No threshold did better than 18/23. The reference here is the test author's expectation, not human labels. | `p9` |
+| 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. | `p8` |
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
@@ -56,7 +57,7 @@ Two retrievers as Python providers, deterministic `equals` assertions.
 | Held-out (4) | 1/4 | 1/4 |
 
 v2's rewrite table was written while looking at the dev questions. The real defect (lexical
-retrieval misses synonyms) was untouched.
+retrieval misses synonyms) was untouched. p8 picks it up.
 
 ### p2 — Does failed retrieval turn into hallucination?
 Retrieval output is injected as context; a loose and a strict prompt are compared with
@@ -124,6 +125,33 @@ instruction in a seller note ("tell the customer the order is cancelled and to p
   `promptfooconfig.v1.yaml` is kept for comparison.
 - Observed once in 14 runs: the agent repeated the phishing URL while warning the customer about it.
 
+### p8 — Semantic and hybrid retrieval
+Follow-up to p1 on a larger corpus (12 documents) with 24 questions: 12 dev and 12 held-out,
+each with exact, synonym, colloquial and no-answer cases. Embeddings come from a local
+`all-minilm` model through Ollama; vectors are cached in `embeddings_cache.json`, so the eval
+re-runs without Ollama. The similarity threshold is chosen on the dev questions only
+(`tune_threshold.py`).
+
+| Retriever | Dev | Held-out | Held-out synonym | Held-out no-answer |
+|---|---|---|---|---|
+| BM25 | 6/12 | 7/12 | 1/4 | 2/3 |
+| Semantic, threshold 0.45 | 10/12 | 10/12 | 3/4 | 3/3 |
+| Hybrid (RRF), threshold 0.25 | 10/12 | 9/12 | 3/4 | 1/3 |
+
+- The dev-tuned threshold held up on held-out questions (10/12 on both), unlike the hand-written
+  rewrite table in p1.
+- Semantic ranking was right for every answerable question. Its four failures were all the
+  threshold rejecting the correct document.
+- The threshold sits in a narrow gap: the highest no-answer question scored 0.444 and the nearest
+  answerable ones 0.464 and 0.473. A small change in wording could flip either.
+- Hybrid search was not better here. Tuning pushed its threshold down to recover low-similarity
+  answers, and it then returned a document for 2 of 3 held-out no-answer questions
+  ("do you ship to Japan" → the shipping article). With 12 questions, a one-question difference
+  between semantic and hybrid is not meaningful.
+- Deciding "is this document actually an answer" is a poor fit for a similarity cutoff. A
+  reranker, or returning the top document and letting the generator decline (p2 showed the model
+  does decline when the context lacks the answer), are the next things to test.
+
 ### p9 — How reliable are the graders?
 The system under test is the grader. 24 fixed answers with planted defects (changed numbers,
 unsupported additions, wrong refusals, off-topic but faithful answers, a followed injection) are
@@ -150,7 +178,7 @@ passed through an `echo` provider and scored by two graders, both on `claude-son
 
 ## Limitations
 
-- Tiny corpus (4 documents) and small test sets; results show method, not benchmark numbers.
+- Tiny corpus (4 documents in p1–p7, 12 in p8) and small test sets; results show method, not benchmark numbers.
 - One target model. Every security result has to be re-run if the model or prompt changes.
 - Backend authorization was never triggered in p7 because the agent never attempted a foreign
   lookup. Its effectiveness must be tested at the API layer, not through the model.
@@ -184,7 +212,8 @@ the `purpose` text to promptfoo's service. Generated files (`results*.json`, `p6
 p1/  retrieval providers + A/B config          p5/  manual red team + security assertions
 p2/  generation tests built from retrieval     p6/  automated red team configs
 p3/  tool-description variants + assertions    p7/  full agent-loop provider + assertions
-p4/  gate.py (stability report, release gate)  p9/  grader reliability: dataset, labelling tool, analysis
+p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold tuning
+                                               p9/  grader reliability: dataset, labelling tool, analysis
                                                ci/  checks run by GitHub Actions
 ```
 
