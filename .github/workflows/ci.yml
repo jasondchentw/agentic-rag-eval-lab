@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PROMPTFOO_DISABLE_TELEMETRY: "1"
+      PROMPTFOO_DISABLE_UPDATE: "1"
+      PROMPTFOO_PYTHON: python3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install -g promptfoo@0.125.1
+
+      # No API key needed: gate.py is checked against small fixture files
+      - name: Release gate self-test
+        run: bash ci/test_gate.sh
+
+      # No API key needed: p1 uses a local BM25 retriever
+      # promptfoo exits 100 when any test fails; p1 has failures by design, so the
+      # numbers are compared with the README instead of requiring a clean pass
+      - name: p1 retrieval eval
+        working-directory: p1
+        run: promptfoo eval --no-cache --no-table -o results.json || true
+
+      - name: p1 results match the README
+        run: python3 ci/check_p1.py p1/results.json

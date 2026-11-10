@@ -8,6 +8,10 @@
 
 [English version](README.md)
 
+[![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
+
+每次 push，CI 會執行不需要 API key 的部分：重跑 p1 的檢索評估並檢查數字是否仍與這份 README 一致，以及用 fixtures 測試上版閘門本身。
+
 ## 主要發現
 
 | # | 發現 | 來源 |
@@ -123,5 +127,5 @@ p6 使用 promptfoo 的遠端出題（`promptfoo redteam generate --remote`）�
 p1/  檢索 provider 與 A/B 設定           p5/  手動 red team 與安全斷言
 p2/  由檢索結果產生的生成測試            p6/  自動化 red team 設定
 p3/  工具描述的三個版本與斷言            p7/  完整 agent 迴圈 provider 與斷言
-p4/  gate.py（穩定性報告、上版門檻）
+p4/  gate.py（穩定性報告、上版門檻）       ci/  GitHub Actions 執行的檢查
 ```

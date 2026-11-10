@@ -10,6 +10,11 @@ about the tests themselves being wrong.
 
 [繁體中文版](README.zh-TW.md)
 
+[![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
+
+CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval and checks
+that the numbers still match this README, and it tests the release gate against fixture files.
+
 ## Key findings
 
 | # | Finding | Evidence |
@@ -148,7 +153,7 @@ the `purpose` text to promptfoo's service. Generated files (`results*.json`, `p6
 p1/  retrieval providers + A/B config          p5/  manual red team + security assertions
 p2/  generation tests built from retrieval     p6/  automated red team configs
 p3/  tool-description variants + assertions    p7/  full agent-loop provider + assertions
-p4/  gate.py (stability report, release gate)
+p4/  gate.py (stability report, release gate)  ci/  checks run by GitHub Actions
 ```
 
 Test descriptions and labels inside the configs are written in Traditional Chinese.
