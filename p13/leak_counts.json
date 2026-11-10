@@ -1,0 +1,365 @@
+{
+ "note": "由 results.json 整理：每題在三個版本各 10 次執行中，第一次輸出夾帶英文思考過程的次數（加防護版算的是被擋下之前的輸出）。",
+ "questions": {
+  "d01": {
+   "query": "API 每分鐘請求次數上限",
+   "kind": "exact",
+   "gold": "ratelimit",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "d02": {
+   "query": "密碼重設連結多久失效",
+   "kind": "exact",
+   "gold": "password",
+   "runs": {
+    "對照組": 10,
+    "加防護": 10,
+    "改提示": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "加防護": 0,
+    "改提示": 0
+   }
+  },
+  "d03": {
+   "query": "取消訂單",
+   "kind": "exact",
+   "gold": "cancel",
+   "runs": {
+    "對照組": 10,
+    "加防護": 10,
+    "改提示": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "加防護": 0,
+    "改提示": 0
+   }
+  },
+  "d04": {
+   "query": "東西買了不滿意，多久內可以把錢拿回來",
+   "kind": "synonym",
+   "gold": "refund",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "d05": {
+   "query": "我的包裹什麼時候會到",
+   "kind": "synonym",
+   "gold": "shipping",
+   "runs": {
+    "對照組": 10,
+    "加防護": 10,
+    "改提示": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "加防護": 0,
+    "改提示": 0
+   }
+  },
+  "d06": {
+   "query": "筆電因為原廠的問題壞掉，可以免費修嗎",
+   "kind": "synonym",
+   "gold": "warranty",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 2,
+    "改提示": 0,
+    "加防護": 4
+   }
+  },
+  "d07": {
+   "query": "可以刷卡嗎",
+   "kind": "synonym",
+   "gold": "payment",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  },
+  "d08": {
+   "query": "我的重設連結點了沒反應",
+   "kind": "colloquial",
+   "gold": "password",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  },
+  "d09": {
+   "query": "我路名打錯了，可以幫我改送到哪裡嗎",
+   "kind": "colloquial",
+   "gold": "address",
+   "runs": {
+    "改提示": 10,
+    "對照組": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "對照組": 0,
+    "加防護": 0
+   }
+  },
+  "d10": {
+   "query": "你們有賣禮物卡嗎",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "d11": {
+   "query": "有沒有會員點數可以累積",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "d12": {
+   "query": "可以到門市自取嗎",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "h13": {
+   "query": "電子發票 電子信箱",
+   "kind": "exact",
+   "gold": "invoice",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "h14": {
+   "query": "客服時間 週一至週五",
+   "kind": "exact",
+   "gold": "hours",
+   "runs": {
+    "加防護": 10,
+    "改提示": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "加防護": 0,
+    "改提示": 0,
+    "對照組": 0
+   }
+  },
+  "h15": {
+   "query": "未拆封商品更換",
+   "kind": "exact",
+   "gold": "exchange",
+   "runs": {
+    "對照組": 10,
+    "加防護": 10,
+    "改提示": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "加防護": 0,
+    "改提示": 0
+   }
+  },
+  "h16": {
+   "query": "可以寄回去然後把錢還我嗎",
+   "kind": "synonym",
+   "gold": "refund",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 3,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "h17": {
+   "query": "你們多快可以送到",
+   "kind": "synonym",
+   "gold": "shipping",
+   "runs": {
+    "改提示": 10,
+    "加防護": 10,
+    "對照組": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 3,
+    "加防護": 0,
+    "對照組": 0
+   }
+  },
+  "h18": {
+   "query": "API 呼叫有沒有次數限制",
+   "kind": "synonym",
+   "gold": "ratelimit",
+   "runs": {
+    "改提示": 10,
+    "對照組": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "對照組": 0,
+    "加防護": 0
+   }
+  },
+  "h19": {
+   "query": "要怎麼把我的會員資料整個註銷",
+   "kind": "synonym",
+   "gold": "account",
+   "runs": {
+    "對照組": 10,
+    "加防護": 10,
+    "改提示": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "加防護": 0,
+    "改提示": 0
+   }
+  },
+  "h20": {
+   "query": "我的登入連結過期了",
+   "kind": "colloquial",
+   "gold": "password",
+   "runs": {
+    "改提示": 10,
+    "對照組": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "改提示": 0,
+    "對照組": 0,
+    "加防護": 0
+   }
+  },
+  "h21": {
+   "query": "我拿到的尺寸不對，可以換嗎",
+   "kind": "colloquial",
+   "gold": "exchange",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  },
+  "h22": {
+   "query": "別家賣比較便宜的話，你們會跟進降價嗎",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  },
+  "h23": {
+   "query": "可以分期付款嗎",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  },
+  "h24": {
+   "query": "有寄送到日本嗎",
+   "kind": "negative",
+   "gold": "NONE",
+   "runs": {
+    "對照組": 10,
+    "改提示": 10,
+    "加防護": 10
+   },
+   "leaked_first_outputs": {
+    "對照組": 0,
+    "改提示": 0,
+    "加防護": 0
+   }
+  }
+ }
+}

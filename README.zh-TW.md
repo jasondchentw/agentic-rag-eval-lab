@@ -23,6 +23,18 @@
 
 下面每一節也都寫了它的數字沒有說明什麼。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/p13-leaks-zh-dark.svg">
+  <img alt="720 次執行的方格圖：24 題，每題 30 次。有 12 次輸出夾帶模型的思考過程，全部集中在 3 題：筆電維修那題 30 次裡 6 次，另外兩題各 30 次裡 3 次。" src="docs/p13-leaks-zh-light.svg" width="760">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/p11-threshold-zh-dark.svg">
+  <img alt="相似度門檻與答對題數（滿分 12）的折線圖。開發題在 0.60 和 0.65 都是 11 題；held-out 在 0.60 是 11 題，在 0.65 是 8 題。" src="docs/p11-threshold-zh-light.svg" width="760">
+</picture>
+
+*兩張圖都由 `docs/make_charts.py` 從這個 repo 裡的檔案產生。*
+
 ## 主要發現
 
 | # | 發現 | 來源 |

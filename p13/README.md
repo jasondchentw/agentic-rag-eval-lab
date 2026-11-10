@@ -22,6 +22,11 @@ and `singleParagraph` (no line breaks, which is independent of the guard).
 | Prompt fix | 6/240 | 225/240 | 60/60 | 240 |
 | Guard | 0/240 (4 blocked) | 225/240 | 60/60 | 244 |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/p13-leaks-en-dark.svg">
+  <img alt="Grid of 720 runs: 24 questions by 30 runs. Twelve runs leaked the model's deliberation, all on three questions: 6 of 30 for the laptop repair question and 3 of 30 each for two others." src="../docs/p13-leaks-en-light.svg" width="760">
+</picture>
+
 - The prompt fix did not work. Six against two is not a significant increase (Fisher exact
   p = 0.29), but it is not a fix either, and several leaked passages quote the new line while
   breaking it.

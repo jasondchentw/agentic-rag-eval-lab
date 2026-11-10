@@ -47,6 +47,11 @@ without Ollama.
   author, who had already seen p8's results. One multilingual model, 12 held-out questions; a
   one-question difference means nothing.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/p11-threshold-en-dark.svg">
+  <img alt="Line chart of correct answers out of 12 against the similarity threshold. Dev scores 11 at both 0.60 and 0.65; held-out scores 11 at 0.60 and 8 at 0.65." src="../docs/p11-threshold-en-light.svg" width="760">
+</picture>
+
 **p11b — who decides whether to answer, in Chinese?** p8b re-run on this corpus: `bge-m3`
 retrieval, the 0.65 threshold from above (not re-tuned), and the system prompt and refusal
 sentence translated (`rag_answer.py`). Each question runs three times and counts only if all
