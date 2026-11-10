@@ -26,6 +26,11 @@ that the numbers still match this README, and it tests the release gate against 
 | 5 | **Single-step tests miss where indirect injection lands.** The first indirect-injection run only covered the agent's first tool call. A full agent loop with a poisoned tool result was needed to test the final answer. | `p6`, `p7` |
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 
+![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
+
+*p3: same model and tools, three tool descriptions side by side. v1 passes `55190` as the order ID;
+v2 and v3 normalise it to `ORD-55190`.*
+
 ## System under test
 
 A customer-support agent for a fictional store.
