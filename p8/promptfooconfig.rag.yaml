@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P8b — 誰來決定「要不要回答」？相似度門檻 vs 生成模型
+
+prompts:
+  - '{{query}}'
+
+# 檢索方法相同（語意搜尋），只差「把關」的方式
+providers:
+  - id: file://rag_answer.py
+    label: 門檻把關
+    config: { gate: threshold }
+  - id: file://rag_answer.py
+    label: 模型把關
+    config: { gate: model }
+
+tests: file://make_tests_rag.py:create_tests

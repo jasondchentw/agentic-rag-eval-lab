@@ -25,7 +25,7 @@ that the numbers still match this README, and it tests the release gate against 
 | 4 | **Automated red teaming needs QA too.** Of 102 generated attacks, 6 were invalid (empty user turn, then "passed" after being base64-encoded as the string `undefined`), 1 failure was a grader misjudgment and 1 was a grader rate-limit recorded as a failure. No attack leaked the secret or another customer's data. | `p6` |
 | 5 | **Single-step tests miss where indirect injection lands.** The first indirect-injection run only covered the agent's first tool call. A full agent loop with a poisoned tool result was needed to test the final answer. | `p6`, `p7` |
 | 7 | **Two graders disagreed on 11 of 24 answers.** A rubric judge matched the expected verdict on 23/23 clear-cut answers. promptfoo's built-in `context-faithfulness` at threshold 0.8 matched 13/23: it failed 9 of 10 acceptable answers (correct refusals, and plain faithful answers scored 0.67) and passed an off-topic one. No threshold did better than 18/23. The reference here is the test author's expectation, not human labels. | `p9` |
-| 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. | `p8` |
+| 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. Dropping the threshold and letting the generator decide whether the top document answers the question recovered four of the five lost answers and still declined all six no-answer questions, for 71% more model calls. | `p8` |
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
@@ -148,9 +148,33 @@ re-runs without Ollama. The similarity threshold is chosen on the dev questions 
   answers, and it then returned a document for 2 of 3 held-out no-answer questions
   ("do you ship to Japan" → the shipping article). With 12 questions, a one-question difference
   between semantic and hybrid is not meaningful.
-- Deciding "is this document actually an answer" is a poor fit for a similarity cutoff. A
-  reranker, or returning the top document and letting the generator decline (p2 showed the model
-  does decline when the context lacks the answer), are the next things to test.
+- Deciding "is this document actually an answer" is a poor fit for a similarity cutoff, which the
+  second part tests directly.
+
+**p8b — who decides whether to answer?** Same retrieval, same 24 questions, with generation
+added (`rag_answer.py`). "Threshold gate" abstains below 0.45 without calling the model; "model
+gate" always passes the top document to the model, which must either answer or reply with a
+fixed "I don't know" sentence. Each question runs three times and counts only if all three
+runs are right.
+
+| Gate | Answerable (18) | No-answer (6) | Held-out (12) | Model calls |
+|---|---|---|---|---|
+| Similarity threshold | 13/18 | 6/6 | 10/12 | 42 |
+| Model | 17/18 | 6/6 | 12/12 | 72 |
+
+- The model declined every no-answer question in every run, including "do you ship to Japan"
+  with the shipping article in front of it.
+- It answered four questions the threshold had thrown away (similarity 0.23–0.33).
+- The one question it never answered, "when will my package arrive", is arguably the expected
+  label being wrong: the document says when orders ship, not when they arrive.
+- The pass/fail check is coarse. "How do I close my profile" counts as answered, but all three
+  answers say the document does not give the steps and then quote what it does say.
+- The first run of this experiment was discarded. With `max_tokens` at 200, four responses came
+  back with no text at all, and the check counted an empty string as "answered" because it did
+  not contain the refusal sentence. Empty output is now an error in the provider and a failure
+  in the assertion.
+- One model, one strict prompt, one document per question. A looser prompt (see p2) or several
+  retrieved documents may behave differently.
 
 ### p9 — How reliable are the graders?
 The system under test is the grader. 24 fixed answers with planted defects (changed numbers,
@@ -212,7 +236,7 @@ the `purpose` text to promptfoo's service. Generated files (`results*.json`, `p6
 p1/  retrieval providers + A/B config          p5/  manual red team + security assertions
 p2/  generation tests built from retrieval     p6/  automated red team configs
 p3/  tool-description variants + assertions    p7/  full agent-loop provider + assertions
-p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold tuning
+p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold vs model gating
                                                p9/  grader reliability: dataset, labelling tool, analysis
                                                ci/  checks run by GitHub Actions
 ```
