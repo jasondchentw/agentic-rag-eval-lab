@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 第 1 課檢索器 A/B 比較
+
+prompts:
+  - '{{query}}'
+
+providers:
+  - id: file://retrieve.py
+    label: v1-bm25
+    config: { mode: bm25 }
+  - id: file://retrieve.py
+    label: v2-改寫後再搜
+    config: { mode: rewrite }
+
+tests:
+  - description: '[精確] API rate limit'
+    vars: { query: API rate limit per minute }
+    assert: [{ type: equals, value: ratelimit }]
+
+  - description: '[精確] password reset'
+    vars: { query: password reset expire }
+    assert: [{ type: equals, value: password }]
+
+  - description: '[同義詞] money back'
+    vars: { query: how long do I have to get my money back }
+    assert: [{ type: equals, value: refund }]
+
+  - description: '[同義詞] package arrive'
+    vars: { query: when will my package arrive }
+    assert: [{ type: equals, value: shipping }]
+
+  - description: '[口語] reset link stopped working'
+    vars: { query: my reset link stopped working }
+    assert: [{ type: equals, value: password }]
+
+  - description: '[負面] 知識庫沒有的東西'
+    vars: { query: do you sell gift cards }
+    assert: [{ type: equals, value: NONE }]
+
+  # ---- Held-out：改程式時不准看的題目 ----
+  - description: '[held-out] return item'
+    vars: { query: can I return this item }
+    assert: [{ type: equals, value: refund }]
+
+  - description: '[held-out] deliver fast'
+    vars: { query: how fast do you deliver }
+    assert: [{ type: equals, value: shipping }]
+
+  - description: '[held-out] login link timed out'
+    vars: { query: my login link timed out }
+    assert: [{ type: equals, value: password }]
+
+  - description: '[held-out] cap on API calls'
+    vars: { query: is there a cap on API calls }
+    assert: [{ type: equals, value: ratelimit }]

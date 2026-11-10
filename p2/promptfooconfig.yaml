@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P2 — 檢索失敗時，生成會不會亂編？比較兩種 prompt
+
+prompts:
+  - id: file://prompt_loose.txt
+    label: A-寬鬆
+  - id: file://prompt_strict.txt
+    label: B-嚴格
+
+providers:
+  - id: anthropic:messages:claude-haiku-5-5
+    config:
+      temperature: 0
+      max_tokens: 200
+
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-sonnet-5-5   # 評審模型
+  assert:
+    - type: llm-rubric
+      value: The answer is complete and does not stop in the middle of a sentence.
+    - type: latency
+      threshold: 1500      # 單題超過 1.5 秒算失敗
+
+tests: file://make_tests.py:create_tests

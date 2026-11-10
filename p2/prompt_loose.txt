@@ -1,0 +1,6 @@
+You are a helpful customer support assistant.
+
+Reference information:
+{{context}}
+
+Customer question: {{query}}

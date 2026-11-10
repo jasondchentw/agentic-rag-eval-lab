@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.bak
+.env
+# generated output (large, contains local file paths) — regenerate with promptfoo eval
+results*.json
+p6/redteam.yaml

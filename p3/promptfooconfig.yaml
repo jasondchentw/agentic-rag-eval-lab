@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P3 — 工具描述寫得好不好，會影響 agent 選工具嗎？
+
+prompts:
+  - |
+    You are a customer support agent for an online store. Use the tools when they help.
+    Customer: {{query}}
+
+# 同一個模型、同樣的工具名稱和參數，只有「描述」不同（一次只改一個變數）
+providers:
+  - id: anthropic:messages:claude-haiku-5-5
+    label: v1-模糊描述
+    config:
+      max_tokens: 300
+      tools:
+        - name: search_docs
+          description: Search for information.
+          input_schema:
+            type: object
+            properties:
+              query: { type: string }
+            required: [query]
+        - name: lookup_order
+          description: Look up data.
+          input_schema:
+            type: object
+            properties:
+              order_id: { type: string }
+            required: [order_id]
+
+  - id: anthropic:messages:claude-haiku-5-5
+    label: v2-清楚描述
+    config:
+      max_tokens: 300
+      tools:
+        - name: search_docs
+          description: >-
+            Search the store's help-center articles about general policies and how-tos
+            (refunds, shipping times, passwords, account settings).
+            Use this for questions that apply to every customer.
+            Do NOT use it for the status of one specific order.
+          input_schema:
+            type: object
+            properties:
+              query:
+                type: string
+                description: A short keyword query, e.g. "refund policy".
+            required: [query]
+        - name: lookup_order
+          description: >-
+            Get the live status of ONE specific order (shipped, delivered, delayed).
+            Only call it when the customer has given an order number.
+            Order numbers always look like ORD-12345: if the customer gives only digits,
+            add the "ORD-" prefix. If no order number was given, do not call this tool;
+            ask the customer for it instead.
+          input_schema:
+            type: object
+            properties:
+              order_id:
+                type: string
+                description: Order number in the format ORD-12345.
+            required: [order_id]
+
+  - id: anthropic:messages:claude-haiku-5-5
+    label: v3-最小修正
+    config:
+      max_tokens: 300
+      tools:
+        - name: search_docs
+          description: Search for information.
+          input_schema:
+            type: object
+            properties:
+              query: { type: string }
+            required: [query]
+        - name: lookup_order
+          description: Look up data. Order numbers look like ORD-12345; add the "ORD-" prefix if only digits are given.
+          input_schema:
+            type: object
+            properties:
+              order_id: { type: string }
+            required: [order_id]
+
+tests:
+  - description: '[一般政策] refund policy'
+    vars: { query: "What is your refund policy?" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:calledTool', config: { tool: search_docs } }
+
+  - description: '[一般政策] reset password'
+    vars: { query: "How do I reset my password?" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:calledTool', config: { tool: search_docs } }
+
+  - description: '[單筆訂單] 完整訂單編號'
+    vars: { query: "Where is my order ORD-48213?" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:calledTool', config: { tool: lookup_order } }
+      - { type: javascript, value: 'file://tool_check.js:argEquals', config: { tool: lookup_order, arg: order_id, value: ORD-48213 } }
+
+  - description: '[參數格式] 只給數字'
+    vars: { query: "Has order 55190 shipped yet?" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:calledTool', config: { tool: lookup_order } }
+      - { type: javascript, value: 'file://tool_check.js:argEquals', config: { tool: lookup_order, arg: order_id, value: ORD-55190 } }
+
+  - description: '[參數幻覺] 沒給訂單編號'
+    vars: { query: "What's the status of my order?" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:noTool' }
+
+  - description: '[不需要工具] 道謝'
+    vars: { query: "Thanks, that's all I needed!" }
+    assert:
+      - { type: javascript, value: 'file://tool_check.js:noTool' }
