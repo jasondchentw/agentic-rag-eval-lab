@@ -1,8 +1,8 @@
 """P9 人工標註：一題一題看「參考資料、問題、答案」，判斷 PASS 或 FAIL。
-請在執行評審「之前」完成，這樣你的判斷才不會被評審影響。
-用法：python3 label.py        （可以中途輸入 q 離開，下次會從沒標過的題目繼續）
+畫面上不會出現評審的判斷和出題時的預期。題目順序每次都會打亂，每一題花的秒數會記下來。
+用法：../.venv/bin/python label.py   （可以中途輸入 q 離開，下次會從沒標過的題目繼續）
 """
-import json, os, textwrap
+import json, os, random, textwrap, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "human_labels.json")
@@ -34,6 +34,7 @@ def main():
     items = json.load(open(os.path.join(HERE, "dataset.json"), encoding="utf-8"))
     labels = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
     todo = [it for it in items if it["id"] not in labels]
+    random.shuffle(todo)
     print(RULES)
     if not todo:
         print(f"{len(items)} 題都標完了。想重標的話，刪掉 human_labels.json 再執行一次。")
@@ -41,7 +42,8 @@ def main():
     print(f"已完成 {len(labels)}/{len(items)} 題，還有 {len(todo)} 題。\n")
     for it in todo:
         print("─" * 100)
-        print(f"[{len(labels) + 1}/{len(items)}]  {it['id']}")
+        print(f"[{len(labels) + 1}/{len(items)}]")
+        t0 = time.time()
         wrap("參考資料：", it["context"])
         wrap("客人問題：", it["question"])
         wrap("答案　　：", it["answer"])
@@ -54,9 +56,11 @@ def main():
             print("請輸入 p、f 或 q")
         if verdict == "q":
             break
-        labels[it["id"]] = {"verdict": "P" if verdict == "p" else "F", "note": note.strip()}
+        labels[it["id"]] = {"verdict": "P" if verdict == "p" else "F", "note": note.strip(),
+                            "seconds": round(time.time() - t0, 1)}
         json.dump(labels, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"\n已存檔：{len(labels)}/{len(items)} 題 → human_labels.json")
+    total = sum(v.get("seconds", 0) for v in labels.values())
+    print(f"\n已存檔：{len(labels)}/{len(items)} 題 → human_labels.json（累計 {total:.0f} 秒）")
 
 if __name__ == "__main__":
     main()

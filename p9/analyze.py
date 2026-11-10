@@ -29,6 +29,15 @@ if args.reference == "human":
     notes = {k: v.get("note", "") for k, v in load("human_labels.json").items()}
     if len(human) < len(items):
         print(f"⚠️ 人工標註只完成 {len(human)}/{len(items)} 題，以下只分析標過的題目\n")
+    secs = [v["seconds"] for v in load("human_labels.json").values() if v.get("seconds") is not None]
+    if secs:
+        print(f"人工標註：{len(human)} 題共花 {sum(secs):.0f} 秒，平均每題 {sum(secs) / len(secs):.0f} 秒；"
+              f"判 PASS {sum(v == 'P' for v in human.values())} 題、FAIL {sum(v == 'F' for v in human.values())} 題")
+        if sum(secs) / len(secs) < 8:
+            print("⚠️ 平均每題不到 8 秒。每題要讀參考資料、問題和答案三段，這個速度可能太趕，結論要保守看")
+    if len(set(human.values())) == 1:
+        print("⚠️ 所有題目都是同一個判斷，這份標註分不出好壞答案，不能當成參考答案")
+    print()
 else:
     REF = "預期"
     human = {i: d["expected"] for i, d in design.items() if d["expected"] in ("P", "F")}
