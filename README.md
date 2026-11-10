@@ -13,7 +13,7 @@ about the tests themselves being wrong.
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
 CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval, the p10 check audit and the
-p11 Chinese retrieval eval (from cached vectors) and checks that the numbers still match this README, and it tests the release gate against fixture files.
+p11 Chinese retrieval eval (from cached vectors) and checks that the numbers still match this README, and it tests the release gate against fixture files and the check functions against fixed cases (`ci/checks.test.js`).
 
 ## Start here
 

@@ -39,7 +39,10 @@ Simplified-only forms) and re-scores the saved outputs without new model calls:
 - The check was also wrong in the other direction. "If the item is unopened you can exchange it
   within 30 days [2]. If it has been opened," followed by the refusal sentence, is arguably the
   best available answer to "I got the wrong size, can I swap it". It was scored as a refusal
-  because the refusal sentence appears in it.
+  because the refusal sentence appears in it. The check now reports such an output as a separate
+  "mixed" outcome instead of a refusal. Re-judging all 1,008 saved outputs from p11b, p12 and p13
+  with the old and the new version changed no pass/fail verdict and relabelled three outputs;
+  `ci/checks.test.js` pins the new behaviour, and seven of its cases fail against the old code.
 - It also counts "orders ship within 2 business days, but the article gives no delivery time, so
   I can't say when it will arrive [1]" as an answer.
 - p11b's 144 saved outputs were re-read with the same two checks and none was flagged. Three in

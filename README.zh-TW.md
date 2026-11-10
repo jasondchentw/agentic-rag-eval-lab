@@ -10,7 +10,7 @@
 
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
-每次 push，CI 會執行不需要 API key 的部分：重跑 p1 的檢索評估、p10 的檢查稽核和 p11 的中文檢索評估（使用快取的向量），並檢查數字是否仍與這份 README 一致，以及用 fixtures 測試上版閘門本身。
+每次 push，CI 會執行不需要 API key 的部分：重跑 p1 的檢索評估、p10 的檢查稽核和 p11 的中文檢索評估（使用快取的向量），並檢查數字是否仍與這份 README 一致，以及用 fixtures 測試上版閘門本身、用固定案例測試檢查程式（`ci/checks.test.js`）。
 
 ## 先看這裡
 

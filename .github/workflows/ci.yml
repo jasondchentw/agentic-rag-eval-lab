@@ -65,3 +65,8 @@ jobs:
 
       - name: p11 results match the README
         run: python3 ci/check_p11.py p11/results.json
+
+      # No API key needed: fixed cases for the answer/refusal, citation, language and
+      # paragraph checks used in p11-p13
+      - name: Check functions self-test
+        run: node --test ci/checks.test.js
