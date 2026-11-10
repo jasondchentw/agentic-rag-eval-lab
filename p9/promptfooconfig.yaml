@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P9 — LLM 評審準不準？拿評審的判斷跟人工標註比對
+
+# 這次受測的是「評審」。echo 會把 prompt 原樣回傳，所以輸出就是資料集裡寫好的答案
+prompts:
+  - '{{answer}}'
+
+providers:
+  - id: echo
+    label: 固定答案
+
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-sonnet-5-5   # 評審模型
+
+tests: file://make_tests.py:create_tests

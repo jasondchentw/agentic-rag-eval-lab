@@ -5,3 +5,5 @@ __pycache__/
 # generated output (large, contains local file paths) — regenerate with promptfoo eval
 results*.json
 p6/redteam.yaml
+# local label drafts — not used as a reference
+p9/human_labels.unreviewed.json
