@@ -55,3 +55,13 @@ jobs:
 
       - name: p10 results match the README
         run: python3 ci/check_p10.py p10/results.json
+
+      # No API key and no Ollama needed: p11 reads its vectors from p11/embeddings_cache.json.
+      # All six retrievers miss some questions by design, so the numbers are compared with
+      # the README instead of requiring a clean pass
+      - name: p11 Chinese retrieval eval
+        working-directory: p11
+        run: promptfoo eval --no-cache --no-table -o results.json || true
+
+      - name: p11 results match the README
+        run: python3 ci/check_p11.py p11/results.json

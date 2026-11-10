@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P11 — 同一份知識庫和題目換成繁體中文，P8 的結論還成立嗎？
+
+prompts:
+  - '{{query}}'
+
+# 知識庫和題目是 P8 逐題翻譯的。前三個只換「中文怎麼切」，中間兩個只換向量模型。
+# 門檻和混合搜尋的組合讀自 threshold.json（由開發題決定）
+providers:
+  - id: file://retrievers.py
+    label: bm25-英文斷詞
+    config: { mode: bm25, tokenizer: english }
+  - id: file://retrievers.py
+    label: bm25-二字切
+    config: { mode: bm25, tokenizer: bigram }
+  - id: file://retrievers.py
+    label: bm25-jieba
+    config: { mode: bm25, tokenizer: jieba }
+  - id: file://retrievers.py
+    label: 語意-all-minilm
+    config: { mode: semantic, model: all-minilm }
+  - id: file://retrievers.py
+    label: 語意-bge-m3
+    config: { mode: semantic, model: bge-m3 }
+  - id: file://retrievers.py
+    label: 混合搜尋
+    config: { mode: hybrid }
+
+tests: file://make_tests.py:create_tests

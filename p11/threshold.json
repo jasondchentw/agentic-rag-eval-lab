@@ -1,0 +1,26 @@
+{
+ "embedder": "ollama",
+ "tuned_on": "dev",
+ "dev_total": 12,
+ "bm25_dev_correct": {
+  "english": 4,
+  "bigram": 7,
+  "jieba": 7
+ },
+ "semantic": {
+  "all-minilm": {
+   "threshold": 0.6,
+   "dev_correct": 4
+  },
+  "bge-m3": {
+   "threshold": 0.65,
+   "dev_correct": 11
+  }
+ },
+ "hybrid": {
+  "tokenizer": "bigram",
+  "model": "bge-m3",
+  "threshold": 0.65,
+  "dev_correct": 11
+ }
+}

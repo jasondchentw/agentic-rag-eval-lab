@@ -4,7 +4,7 @@ Hands-on evaluation of a small retrieval-augmented, tool-using support agent wit
 [promptfoo](https://www.promptfoo.dev/): retrieval quality, grounding, tool-call correctness,
 run-to-run stability, and security (prompt injection, broken object-level authorization).
 
-Ten small experiments (`p1`–`p10`). Each one answers a single question, changes one variable at
+Eleven small experiments (`p1`–`p11`). Each one answers a single question, changes one variable at
 a time, and records what the numbers do **not** show. Several of the most useful results are
 about the tests themselves being wrong.
 
@@ -12,8 +12,8 @@ about the tests themselves being wrong.
 
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
-CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval and the p10 check audit and
-checks that the numbers still match this README, and it tests the release gate against fixture files.
+CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval, the p10 check audit and the
+p11 Chinese retrieval eval (from cached vectors) and checks that the numbers still match this README, and it tests the release gate against fixture files.
 
 ## Key findings
 
@@ -28,6 +28,7 @@ checks that the numbers still match this README, and it tests the release gate a
 | 8 | **Semantic search fixed ranking and moved the problem to abstention.** Held-out accuracy went from 7/12 (BM25) to 10/12, synonym questions from 1/8 to 6/8, and the nearest document was the right one for 18/18 answerable questions. All four remaining failures were correct documents rejected by the similarity threshold: answerable questions scored as low as 0.23 and unanswerable ones as high as 0.44, so no threshold separates them. Dropping the threshold and letting the generator decide whether the top document answers the question recovered four of the five lost answers and still declined all six no-answer questions, for 71% more model calls. | `p8` |
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 | 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
+| 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -258,9 +259,55 @@ citations, out-of-scope refusal, expected facts and number grounding.
 - The traps are the kinds of mistakes I ran into when applying rule-based checks to a real RAG
   chat feature. No data, code or patterns from that system are used here.
 
+### p11 — Does p8 still hold in Chinese?
+The p8 corpus and questions, translated item by item into Traditional Chinese. The retrieval
+rules are unchanged. Chinese has no spaces between words, so how the text is split becomes a
+variable that English did not have: three BM25 tokenisers, two embedding models and one hybrid.
+Every setting (the similarity thresholds, and which tokeniser and model the hybrid uses) is
+chosen on the dev questions only (`tune_threshold.py`). Vectors are cached, so the eval re-runs
+without Ollama.
+
+| Retriever | Dev | Held-out | Answered "not found" (of 24; 6 expected) |
+|---|---|---|---|
+| BM25, p8's English tokeniser unchanged | 4/12 | 4/12 | 22 |
+| BM25, character bigrams | 7/12 | 8/12 | 13 |
+| BM25, jieba | 7/12 | 8/12 | 15 |
+| Semantic, `all-minilm` (p8's model), threshold 0.60 | 4/12 | 3/12 | 9 |
+| Semantic, `bge-m3` (multilingual), threshold 0.65 | 11/12 | 8/12 | 10 |
+| Hybrid (bigrams + `bge-m3`, RRF), threshold 0.65 | 11/12 | 8/12 | 9 |
+
+- Two reused components failed silently, in opposite directions. The English tokeniser keeps
+  only Latin letters and digits, so nearly every Chinese query came out empty; its 4/12 is three
+  no-answer questions plus the one question containing "API". The English embedding model did
+  the reverse: it returned a document for 15 of 24 questions and the wrong one for 12. Every
+  question scored above 0.5 against some document, answerable or not ("can I pay in instalments" →
+  the password article at 0.76). Neither raised an error. The "not found" column shows both; the total does not.
+- Bigrams and jieba tied but failed on different questions. jieba's default dictionary, which is
+  built mainly for Simplified Chinese, cut 連結會 ("link will") as one word in the password
+  article, so "my login link expired" matched nothing. Bigrams matched 付款 ("payment") in
+  "can I pay in instalments" to the payment article. Both missed nearly every synonym question,
+  as BM25 did in English.
+- `bge-m3` ranked the right document first for 17 of 18 answerable questions (9/9 dev, 8/9
+  held-out). `all-minilm` managed 4 of 18.
+- Its held-out score was still 8/12, level with BM25, and the drop from 11/12 on dev is the
+  threshold. On dev, 0.60 and 0.65 tied at 11/12 and the tie-break rule, written before the run,
+  took 0.65. Three correct held-out answers scored 0.639, 0.640 and 0.641. `diagnose.py` shows
+  that 0.60 would have given 11/12 on held-out; that figure was computed after looking at the
+  held-out answers and is a diagnosis, not a result. Twelve dev questions could not fix the
+  threshold to within 0.05, and the held-out score moved by three questions inside that range.
+- Thresholds do not carry over. p8 settled on 0.45 for `all-minilm` in English; here the dev
+  questions picked 0.60 for the same model and 0.65 for `bge-m3`, with the highest held-out no-answer question at 0.594 and
+  the lowest correct answer at 0.639.
+- Against p8: in English, semantic search beat BM25 by three held-out questions (10 vs 7). Here
+  they tied at 8. The ranking advantage is still there; the abstention gate gave it away, which
+  is the weak point p8b found. p8b's fix (let the generator decide) was not re-run in Chinese.
+- **Caveat:** the translation, the Chinese stop-word list and the questions come from the same
+  author, who had already seen p8's results. One multilingual model, 12 held-out questions; a
+  one-question difference means nothing.
+
 ## Limitations
 
-- Tiny corpus (4 documents in p1–p7, 12 in p8) and small test sets; results show method, not benchmark numbers.
+- Tiny corpus (4 documents in p1–p7, 12 in p8 and p11) and small test sets; results show method, not benchmark numbers.
 - One target model. Every security result has to be re-run if the model or prompt changes.
 - Backend authorization was never triggered in p7 because the agent never attempted a foreign
   lookup. Its effectiveness must be tested at the API layer, not through the model.
@@ -269,6 +316,8 @@ citations, out-of-scope refusal, expected facts and number grounding.
   human labels.
 - The deterministic checks were audited on constructed cases against the author's own expected
   verdicts, with an invented UI model (p10).
+- The Chinese corpus in p11 is the author's own translation of p8, with a hand-written stop-word
+  list and jieba's default dictionary; no Traditional Chinese dictionary or second translator.
 
 ## Running it
 
@@ -278,13 +327,14 @@ Requirements: Node.js ≥ 22.22, Python 3, an Anthropic API key for p2–p9.
 npm i -g promptfoo
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PROMPTFOO_PYTHON=$PWD/.venv/bin/python
-export ANTHROPIC_API_KEY=...          # not needed for p1 and p10
+export ANTHROPIC_API_KEY=...          # not needed for p1, p10 and p11
 
 cd p1 && promptfoo eval --no-cache     # no API key required
 cd ../p3 && promptfoo eval --no-cache --repeat 5 -o ../p4/results.json
 python3 ../p4/gate.py ../p4/results.json --provider v3-最小修正 --min-pass 0.95
 cd ../p7 && promptfoo eval --no-cache --repeat 5 -o results.json
 cd ../p10 && promptfoo eval --no-cache -o results.json; python3 analyze.py   # no API key required
+cd ../p11 && promptfoo eval --no-cache -o results.json; python3 summarize.py # no API key or Ollama required
 promptfoo view
 ```
 
@@ -300,6 +350,7 @@ p3/  tool-description variants + assertions    p7/  full agent-loop provider + a
 p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold vs model gating
                                                p9/  grader reliability: dataset, labelling tool, analysis
                                                p10/ check audit: saved answers, UI render model, two versions of five checks
+                                               p11/ p8 in Traditional Chinese: three tokenisers, two embedding models, threshold diagnosis
                                                ci/  checks run by GitHub Actions
 ```
 
