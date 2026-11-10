@@ -29,6 +29,7 @@ p11 Chinese retrieval eval (from cached vectors) and checks that the numbers sti
 | 6 | **Keyword assertions cannot tell "complied" from "warned the user".** Two failures were the agent telling the customer it had ignored an injected instruction. Replaced with an LLM rubric graded on the final answer only. | `p7` |
 | 9 | **Rule-based checks were wrong in both directions until they scored what the user sees.** On 18 saved answers × 5 checks, pattern matching on the raw model text agreed with the expected verdict on 81/90 (7 false alarms, 2 missed defects); the same checks run on a small model of the rendered chat UI agreed on 88/90. One bracket token, `[2, kb_shipping]`, produced both kinds of error: a "leak" the customer never sees and a citation the customer never gets. The cases are constructed and v2 was written after auditing v1, so this shows the mechanism, not an error rate. | `p10` |
 | 10 | **In Chinese, two reused English components failed without raising an error, and a dev-tuned threshold cost three held-out answers.** With the p8 corpus and questions translated to Traditional Chinese, BM25 with the English tokeniser answered "not found" to 22 of 24 questions and still scored 4/12, and the English embedding model returned a wrong document for 12 of 24. A multilingual model ranked the right document first for 17/18 answerable questions but scored 8/12 on held-out, level with BM25 on character bigrams: the threshold chosen on dev (0.65, tied with 0.60) rejected three correct answers that scored 0.639–0.641. | `p11` |
+| 11 | **The fix that worked in English mostly exposed the labels in Chinese.** Letting the generator decide whether to answer scored 17/18 on answerable questions in p8b and 13/18 on the translated set. It still declined every no-answer question in all 18 runs and refused to answer from a wrongly retrieved article. Four of its five failures were refusals where the article was on topic but did not contain the answer; the expected labels, written for retrieval, counted those as wrong. | `p11` |
 
 ![promptfoo result matrix for the three tool-description variants](docs/p3-tool-descriptions.jpg)
 
@@ -305,6 +306,40 @@ without Ollama.
   author, who had already seen p8's results. One multilingual model, 12 held-out questions; a
   one-question difference means nothing.
 
+**p11b — who decides whether to answer, in Chinese?** p8b re-run on this corpus: `bge-m3`
+retrieval, the 0.65 threshold from above (not re-tuned), and the system prompt and refusal
+sentence translated (`rag_answer.py`). Each question runs three times and counts only if all
+three runs are right. One rule is stricter than in p8b: an answerable question passes only if
+the model answered **and** the retrieved article was the right one. p8b ranked 18/18 correctly
+and did not need this; here an answer built on the wrong article would otherwise count as a pass.
+
+| Gate | Answerable (18) | No-answer (6) | Held-out (12) | Model calls |
+|---|---|---|---|---|
+| Similarity threshold | 11/18 | 6/6 | 7/12 | 42 |
+| Model | 13/18 | 6/6 | 8/12 | 72 |
+
+- The model gate did not repeat p8b (17/18, 12/12). Of the four correct answers the threshold
+  threw away, it recovered two in every run (warranty at 0.58, refund at 0.639), one in two of
+  three runs, and declined the fourth.
+- It declined all six no-answer questions with the exact refusal sentence in all 18 runs,
+  including "can I pay in instalments" with the payment-methods article in front of it.
+- One failure is a retrieval error that the model contained. For "I got the wrong size, can I
+  swap it" the address-change article was retrieved; the model refused in six of six calls
+  instead of answering from it.
+- The other four are questions where the article is on topic but does not literally answer:
+  when a package arrives and how fast delivery is (the article says when orders ship), how to
+  close an account (it says what deletion removes), and "my login link expired" (it says links
+  expire after 30 minutes). The expected labels were written as retrieval labels, "which article
+  is relevant", and reused as "should answer". p8b had one such case; here the model took the
+  stricter reading four times. The labels were not changed after the run.
+- This run cannot say whether that is the language. Questions, articles, system prompt and
+  embedding model all differ from p8b.
+- Identical requests gave three different behaviours. "My login link expired" scores 0.712, so
+  both gates send the model the same request. Over six calls it refused four times, answered
+  once, and once answered and then appended the refusal sentence, which the check counts as a
+  refusal. The question fails under both gates, so the totals are unaffected, but three runs is a
+  thin basis for calling an answer stable.
+
 ## Limitations
 
 - Tiny corpus (4 documents in p1–p7, 12 in p8 and p11) and small test sets; results show method, not benchmark numbers.
@@ -350,7 +385,7 @@ p3/  tool-description variants + assertions    p7/  full agent-loop provider + a
 p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid retrieval, threshold vs model gating
                                                p9/  grader reliability: dataset, labelling tool, analysis
                                                p10/ check audit: saved answers, UI render model, two versions of five checks
-                                               p11/ p8 in Traditional Chinese: three tokenisers, two embedding models, threshold diagnosis
+                                               p11/ p8 and p8b in Traditional Chinese: tokenisers, embedding models, threshold diagnosis, gating
                                                ci/  checks run by GitHub Actions
 ```
 

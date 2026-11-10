@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: P11b — 中文版：誰來決定「要不要回答」？相似度門檻 vs 生成模型
+
+prompts:
+  - '{{query}}'
+
+# 檢索方法相同（bge-m3 語意搜尋），只差「把關」的方式。門檻沿用 P11 的 0.65，沒有重新調
+providers:
+  - id: file://rag_answer.py
+    label: 門檻把關
+    config: { gate: threshold }
+  - id: file://rag_answer.py
+    label: 模型把關
+    config: { gate: model }
+
+tests: file://make_tests_rag.py:create_tests
