@@ -70,3 +70,8 @@ jobs:
       # paragraph checks used in p11-p13
       - name: Check functions self-test
         run: node --test ci/checks.test.js
+
+      # No API key needed: recomputes the README numbers of the model-calling experiments
+      # from their saved outputs (pN/evidence*.json)
+      - name: Saved outputs match the README
+        run: python3 ci/check_evidence.py

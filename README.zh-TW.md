@@ -10,7 +10,13 @@
 
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
-每次 push，CI 會執行不需要 API key 的部分：重跑 p1 的檢索評估、p10 的檢查稽核和 p11 的中文檢索評估（使用快取的向量），並檢查數字是否仍與這份 README 一致，以及用 fixtures 測試上版閘門本身、用固定案例測試檢查程式（`ci/checks.test.js`）。
+每次 push 都會跑 CI，不需要 API key。它會：
+
+- 重跑 p1、p10 和 p11 的檢索評估，把結果和這裡寫的數字比對；
+- 對需要呼叫模型的實驗（p4–p9、p11b、p12、p13），從存下來的輸出 `pN/evidence*.json` 重新計算數字（`ci/check_evidence.py`）；
+- 對上版閘門和檢查程式做單元測試（`ci/checks.test.js`）。
+
+證據檔是 promptfoo 結果檔瘦身後的版本，只留問題、輸出和判定（`ci/slim_results.py`）。它們能證明 README 的數字確實是從這些輸出算出來的，任何人也都可以打開來讀原始輸出；但它們無法證明這些輸出是怎麼產生的。p2 沒有留下結果檔；p6 只留判定，因為它自動產生的攻擊題目原本就沒有放進版本庫。
 
 ## 先看這裡
 
@@ -138,4 +144,4 @@ p4/  gate.py（穩定性報告、上版門檻）       p8/  BM25、語意搜尋�
                                           ci/  GitHub Actions 執行的檢查
 ```
 
-每個實驗資料夾裡都有自己的 `README.zh-TW.md`（和英文的 `README.md`）。
+每個實驗資料夾裡都有自己的 `README.zh-TW.md`（和英文的 `README.md`）；需要呼叫模型的實驗，資料夾裡另外有 `evidence*.json`。

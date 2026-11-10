@@ -12,8 +12,17 @@ about the tests themselves being wrong.
 
 [![CI](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondchentw/agentic-rag-eval-lab/actions/workflows/ci.yml)
 
-CI runs the parts that need no API key on every push: it re-runs the p1 retrieval eval, the p10 check audit and the
-p11 Chinese retrieval eval (from cached vectors) and checks that the numbers still match this README, and it tests the release gate against fixture files and the check functions against fixed cases (`ci/checks.test.js`).
+CI runs on every push and needs no API key. It:
+
+- re-runs p1, p10 and the p11 retrieval eval and compares the results with the numbers written up here;
+- recomputes the numbers of the experiments that do call a model (p4–p9, p11b, p12, p13) from their
+  saved outputs, `pN/evidence*.json` (`ci/check_evidence.py`);
+- unit-tests the release gate and the check functions (`ci/checks.test.js`).
+
+The evidence files are slimmed copies of the promptfoo results: question, output and verdict
+(`ci/slim_results.py`). They show that the numbers follow from the outputs and let anyone read the
+raw outputs; they do not show how the outputs were produced. p2 has no saved results, and p6 keeps
+verdicts only because its generated attacks were never committed.
 
 ## Start here
 
@@ -157,4 +166,4 @@ p4/  gate.py (stability report, release gate)  p8/  BM25 vs semantic vs hybrid r
                                                ci/  checks run by GitHub Actions
 ```
 
-Each experiment folder has its own `README.md` (and `README.zh-TW.md`). Test descriptions and labels inside the configs are written in Traditional Chinese.
+Each experiment folder has its own `README.md` (and `README.zh-TW.md`); folders for experiments that call a model also hold `evidence*.json`. Test descriptions and labels inside the configs are written in Traditional Chinese.
