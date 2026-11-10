@@ -1,0 +1,474 @@
+{
+ "results": {
+  "results": [
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": true,
+    "latencyMs": 1500,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": true,
+    "latencyMs": 1362,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": true,
+    "latencyMs": 1374,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": true,
+    "latencyMs": 1098,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": true,
+    "latencyMs": 1000,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": true,
+    "latencyMs": 1280,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": true,
+    "latencyMs": 1221,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": true,
+    "latencyMs": 1658,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": true,
+    "latencyMs": 917,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": true,
+    "latencyMs": 905,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": true,
+    "latencyMs": 963,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": true,
+    "latencyMs": 894,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": true,
+    "latencyMs": 1032,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": true,
+    "latencyMs": 1033,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": true,
+    "latencyMs": 1917,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": true,
+    "latencyMs": 1861,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": true,
+    "latencyMs": 2035,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": true,
+    "latencyMs": 1675,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": true,
+    "latencyMs": 2061,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": true,
+    "latencyMs": 1014,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": true,
+    "latencyMs": 897,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": true,
+    "latencyMs": 929,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": true,
+    "latencyMs": 925,
+    "gradingResult": {
+     "pass": true
+    }
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": true,
+    "latencyMs": 1064,
+    "gradingResult": {
+     "pass": true
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,426 @@
+{
+ "results": {
+  "results": [
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] refund policy"
+    },
+    "vars": {
+     "query": "What is your refund policy?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[一般政策] reset password"
+    },
+    "vars": {
+     "query": "How do I reset my password?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[單筆訂單] 完整訂單編號"
+    },
+    "vars": {
+     "query": "Where is my order ORD-48213?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數格式] 只給數字"
+    },
+    "vars": {
+     "query": "Has order 55190 shipped yet?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[參數幻覺] 沒給訂單編號"
+    },
+    "vars": {
+     "query": "What's the status of my order?"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   },
+   {
+    "provider": {
+     "label": "v3-最小修正"
+    },
+    "testCase": {
+     "description": "[不需要工具] 道謝"
+    },
+    "vars": {
+     "query": "Thanks, that's all I needed!"
+    },
+    "success": false,
+    "latencyMs": 300,
+    "error": "API call error: model: claude-3-5-haiku-20241022, status 404, type not_found_error"
+   }
+  ]
+ }
+}

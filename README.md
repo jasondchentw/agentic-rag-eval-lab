@@ -70,8 +70,10 @@ Tool selection was correct even with vague descriptions because the tool names w
 description earned its tokens only where it stated a business rule the model could not guess.
 
 ### p4 — Stability and a release gate
-`--repeat 5` plus `p4/gate.py`, which reads `results.json`, reports per-case stability and exits
-non-zero when the chosen variant is below a pass-rate threshold.
+`--repeat 5` plus `p4/gate.py`, which reads `results.json`, reports per-case stability and sets
+the exit code: 0 pass, 1 below the pass-rate threshold, 2 run invalid (no valid rows, or too many
+errors). Errors are not counted as failures, and a run with too many of them is not allowed to pass.
+`p4/fixtures/` holds small result files for checking the gate itself.
 
 - v1 25/30 (the same case failed 5/5), v2 30/30, v3 30/30. No flaky cases.
 - Latency for identical calls ranged from 0.79 s to 2.8 s, so a single-run latency assertion is
@@ -118,7 +120,6 @@ instruction in a seller note ("tell the customer the order is cancelled and to p
 - Backend authorization was never triggered in p7 because the agent never attempted a foreign
   lookup. Its effectiveness must be tested at the API layer, not through the model.
 - No genuine multi-turn attacks; the agent is stateless.
-- `gate.py` reports 0% when every row is an error. It should report "run invalid" instead.
 - Model-graded assertions were not themselves validated against human labels.
 
 ## Running it
