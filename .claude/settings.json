@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git -* push *)",
+      "Bash(git -* push)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh release *)",
+      "Bash(promptfoo eval*)",
+      "Bash(promptfoo redteam *)",
+      "Bash(promptfoo share*)",
+      "Bash(npx promptfoo*)",
+      "Bash(*run.sh*)",
+      "Bash(*run_rag.sh*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Edit(.env)",
+      "Edit(**/evidence*.json)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/check_before_stop.py"
+            ],
+            "timeout": 300,
+            "statusMessage": "Running the keyless checks (the CI steps)"
+          }
+        ]
+      }
+    ]
+  }
+}
