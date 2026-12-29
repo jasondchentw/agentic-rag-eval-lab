@@ -12,7 +12,10 @@
       "Bash(promptfoo share*)",
       "Bash(npx promptfoo*)",
       "Bash(*run.sh*)",
-      "Bash(*run_rag.sh*)"
+      "Bash(*run_rag.sh*)",
+      "Bash(limactl *)",
+      "Bash(sudo *)",
+      "Bash(sysctl -w *)"
     ],
     "deny": [
       "Read(.env)",

@@ -44,6 +44,10 @@ python3 .claude/hooks/check_before_stop.py --all       # the ten CI steps, keyle
   not show; add to it rather than removing a limitation.
 - **Pinned versions.** promptfoo 0.125.1 and the models named in the README produced the results. Do not change a
   version or a model unless asked; `p11/embeddings_cache.json` is there so CI needs no Ollama, so do not rebuild it.
+- **The machine.** Ask before anything outside this repo: starting, stopping or changing a VM, touching a container
+  you did not start, any `sudo` command, or a system setting such as a `sysctl`. Say what you would run, why the
+  check needs it, and what you will put back afterwards. Without an answer, do the check another way and say what was
+  not checked.
 - **Tests.** Do not delete, skip or loosen a test to get a change through. If a test is wrong, say so and show why.
 - **Language.** Test descriptions and labels inside the configs are in Traditional Chinese. Pages come in pairs.
 
