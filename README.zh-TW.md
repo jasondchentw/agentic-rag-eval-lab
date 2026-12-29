@@ -129,6 +129,24 @@ promptfoo view
 
 p6 使用 promptfoo 的遠端出題（`promptfoo redteam generate --remote`），`purpose` 的文字會送到 promptfoo 的服務。自動產生的檔案（`results*.json`、`p6/redteam.yaml`）沒有放進版本庫。
 
+### promptfoo 自己會往外送什麼
+
+promptfoo 預設會把使用情況回報給它的開發商。兩個環境變數可以關掉大部分；CI 和 Stop hook 都有設：
+
+```bash
+export PROMPTFOO_DISABLE_TELEMETRY=1   # 不送使用事件（a.promptfoo.app）
+export PROMPTFOO_DISABLE_UPDATE=1      # 不檢查新版本（api.promptfoo.dev）
+```
+
+兩個都設了之後，promptfoo 0.125.1 每次執行仍然會對 `r.promptfoo.app` 送出一個請求：通知「遙測已關閉」。
+依照它的原始碼（`src/telemetry.ts`），這個請求帶的是：`~/.promptfoo/promptfoo.yaml` 裡這份安裝的隨機 id、
+在 promptfoo 設定過的帳號 email（有設才有）、promptfoo 和 Node 的版本、作業系統平台、是不是在 CI 裡執行。
+不帶 prompt、測試題目或結果。這個版本沒有環境變數可以關掉它；擋掉這個主機就不會送，評測照樣跑完。
+
+2026-12-29 實測：`cd p1 && promptfoo eval --no-cache`，前面放一個只記錄連線、全部拒絕的本機 proxy。
+兩個變數都設：1 次連線嘗試（`r.promptfoo.app`）；都不設：6 次（`a.promptfoo.app` 1 次、`api.promptfoo.dev` 1 次、
+`r.promptfoo.app` 4 次）。請求內容是讀原始碼得知的，沒有實際攔下來看。
+
 ## 目錄
 
 ```

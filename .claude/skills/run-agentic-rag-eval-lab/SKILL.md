@@ -31,6 +31,7 @@ after each one compares the counts with the README.
 Run the experiment's own summary and read it, not only the pass or fail line:
 
 ```bash
+export PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1                   # the hook sets these; a direct run does not
 cd p10 && promptfoo eval --no-cache -o results.json; python3 analyze.py       # keyless
 cd p11 && promptfoo eval --no-cache -o results.json; python3 summarize.py     # keyless
 ```

@@ -151,6 +151,25 @@ promptfoo view
 p6 uses promptfoo's remote attack generation (`promptfoo redteam generate --remote`), which sends
 the `purpose` text to promptfoo's service. Generated files (`results*.json`, `p6/redteam.yaml`) are not committed.
 
+### What promptfoo itself sends out
+
+promptfoo reports usage to its maker by default. Two variables turn most of that off; CI and the Stop hook set both:
+
+```bash
+export PROMPTFOO_DISABLE_TELEMETRY=1   # no usage events (a.promptfoo.app)
+export PROMPTFOO_DISABLE_UPDATE=1      # no version check (api.promptfoo.dev)
+```
+
+With both set, promptfoo 0.125.1 still makes one request per run, to `r.promptfoo.app`: a notice that telemetry is
+disabled. Read from its source (`src/telemetry.ts`), that request carries the install's random id from
+`~/.promptfoo/promptfoo.yaml`, the account email if one was set in promptfoo, the promptfoo and Node versions, the
+platform, and whether it runs in CI. It carries no prompt, test case or result. No variable turns it off in this
+version; blocking the host does, and the eval still finishes.
+
+Measured on 2026-12-29 with `cd p1 && promptfoo eval --no-cache`, behind a local proxy that logged every connection
+and refused it: with both variables, 1 attempt (`r.promptfoo.app`); with neither, 6 (`a.promptfoo.app` 1,
+`api.promptfoo.dev` 1, `r.promptfoo.app` 4). The request body was read from the source, not captured.
+
 ## Layout
 
 ```

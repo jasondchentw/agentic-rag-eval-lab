@@ -27,7 +27,10 @@ python3 .claude/hooks/check_before_stop.py --all       # the ten CI steps, keyle
 - **Money.** Only p1, p10 and the p11 retrieval eval are keyless. p2 to p9, the p11 RAG config, p12 and p13 call
   the Anthropic API. Do not run them unless asked.
 - **Data leaving the machine.** `promptfoo redteam generate --remote` sends the `purpose` text to promptfoo's
-  service, and `promptfoo share` uploads results. Do not run either unless asked.
+  service, and `promptfoo share` uploads results. Do not run either unless asked. Set
+  `PROMPTFOO_DISABLE_TELEMETRY=1` and `PROMPTFOO_DISABLE_UPDATE=1` for any promptfoo command you run by hand; the
+  Stop hook and CI already do. Even then 0.125.1 sends one "telemetry disabled" notice per run to
+  `r.promptfoo.app` (README, "What promptfoo itself sends out").
 - **A number changes only with a run.** Every number in a README comes from a result. If a real run gives a new
   number, change the page, both READMEs (`README.md` and `README.zh-TW.md`) and the expected value in `ci/` together,
   and say which run it came from. Never edit an expected value to make a check pass.
